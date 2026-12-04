@@ -1,0 +1,6 @@
+{
+  "appId": "com.air.airbrain",
+  "appName": "AirBrain",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "airbrain-platform",
+  "version": "1.0.0",
+  "description": "AirBrain — Train Your Brain. Master Your Memory. Made with love by Air.",
+  "scripts": {
+    "test": "node --test tests/airbrain.test.mjs",
+    "serve": "npx serve ."
+  },
+  "keywords": ["brain-training", "memory-palace", "fsrs", "spaced-repetition", "pwa", "cognitive-science"],
+  "license": "MIT"
+}
