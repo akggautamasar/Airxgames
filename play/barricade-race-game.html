@@ -1,0 +1,3616 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-finish="walnut">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Barricade Race — AirGames by WorksBeyond</title>
+<style>
+  :root {
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --shadow-elev: 0 14px 36px rgba(0, 0, 0, 0.36);
+    --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-med: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ==================== DARK THEME + FINISHES ==================== */
+  [data-theme="dark"][data-finish="walnut"] {
+    --bg-app: #0d0f14;
+    --bg-radial: radial-gradient(circle at 18% 0%, #1d2230 0%, #0d0f14 62%);
+    --bg-surface: #151923;
+    --bg-surface-2: #1c2230;
+    --bg-surface-3: #252d3f;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f4f1ea;
+    --text-secondary: #a8b0c2;
+    --text-muted: #70798f;
+    --accent-gold: #e5b869;
+    --accent-emerald: #2fd68c;
+    --accent-danger: #f45b69;
+    --board-frame: #271d17;
+    --board-frame-edge: #3d2e24;
+    --board-gutter: #14100d;
+    --tile-a: #2c241e;
+    --tile-b: #332a23;
+    --tile-stroke: rgba(255, 232, 200, 0.08);
+    --wall-fill: #d8a354;
+    --wall-stroke: #f8d89c;
+    --wall-shadow: rgba(0, 0, 0, 0.55);
+    --red-main: #ef4444;
+    --red-light: #ff8080;
+    --red-dark: #991b1b;
+    --red-glow: rgba(239, 68, 68, 0.45);
+    --blue-main: #3b82f6;
+    --blue-light: #93c5fd;
+    --blue-dark: #1d4ed8;
+    --blue-glow: rgba(59, 130, 246, 0.45);
+  }
+
+  [data-theme="dark"][data-finish="jade"] {
+    --bg-app: #091311;
+    --bg-radial: radial-gradient(circle at 20% 0%, #122924 0%, #091311 65%);
+    --bg-surface: #101e1b;
+    --bg-surface-2: #162925;
+    --bg-surface-3: #1e3731;
+    --border-subtle: rgba(212, 245, 233, 0.09);
+    --border-strong: rgba(212, 245, 233, 0.18);
+    --text-primary: #eef7f4;
+    --text-secondary: #9bbdb4;
+    --text-muted: #66887f;
+    --accent-gold: #f0c96b;
+    --accent-emerald: #34e5a0;
+    --accent-danger: #fb6070;
+    --board-frame: #0f241f;
+    --board-frame-edge: #21453b;
+    --board-gutter: #071310;
+    --tile-a: #18342d;
+    --tile-b: #1d3e36;
+    --tile-stroke: rgba(240, 201, 107, 0.1);
+    --wall-fill: #e3b952;
+    --wall-stroke: #ffe599;
+    --wall-shadow: rgba(0, 0, 0, 0.6);
+    --red-main: #f43f5e;
+    --red-light: #fda4af;
+    --red-dark: #9f1239;
+    --red-glow: rgba(244, 63, 94, 0.45);
+    --blue-main: #0ea5e9;
+    --blue-light: #7dd3fc;
+    --blue-dark: #0369a1;
+    --blue-glow: rgba(14, 165, 233, 0.45);
+  }
+
+  [data-theme="dark"][data-finish="slate"] {
+    --bg-app: #0b0e14;
+    --bg-radial: radial-gradient(circle at 80% 0%, #1c2436 0%, #0b0e14 65%);
+    --bg-surface: #131824;
+    --bg-surface-2: #1b2233;
+    --bg-surface-3: #242e45;
+    --border-subtle: rgba(226, 236, 255, 0.08);
+    --border-strong: rgba(226, 236, 255, 0.18);
+    --text-primary: #f0f4fc;
+    --text-secondary: #9eaac4;
+    --text-muted: #6b7691;
+    --accent-gold: #e08d63;
+    --accent-emerald: #2ee69c;
+    --accent-danger: #f45b69;
+    --board-frame: #171e2e;
+    --board-frame-edge: #2b3752;
+    --board-gutter: #0b0f18;
+    --tile-a: #222b3e;
+    --tile-b: #283349;
+    --tile-stroke: rgba(224, 141, 99, 0.09);
+    --wall-fill: #d47b50;
+    --wall-stroke: #f7b897;
+    --wall-shadow: rgba(0, 0, 0, 0.58);
+    --red-main: #f97316;
+    --red-light: #fdba74;
+    --red-dark: #9a3412;
+    --red-glow: rgba(249, 115, 22, 0.45);
+    --blue-main: #38bdf8;
+    --blue-light: #bae6fd;
+    --blue-dark: #0284c7;
+    --blue-glow: rgba(56, 189, 248, 0.45);
+  }
+
+  /* ==================== LIGHT THEME + FINISHES ==================== */
+  [data-theme="light"][data-finish="walnut"] {
+    --bg-app: #f4efe6;
+    --bg-radial: radial-gradient(circle at 18% 0%, #fffaf0 0%, #efe7d8 70%);
+    --bg-surface: #fcf9f2;
+    --bg-surface-2: #f2eadc;
+    --bg-surface-3: #e7dcc8;
+    --border-subtle: rgba(64, 46, 30, 0.12);
+    --border-strong: rgba(64, 46, 30, 0.24);
+    --text-primary: #211a14;
+    --text-secondary: #5c4f42;
+    --text-muted: #857666;
+    --accent-gold: #b87c24;
+    --accent-emerald: #0f9d63;
+    --accent-danger: #d93848;
+    --board-frame: #4a3525;
+    --board-frame-edge: #6b4e38;
+    --board-gutter: #3a2a1e;
+    --tile-a: #efe4d0;
+    --tile-b: #e6d7be;
+    --tile-stroke: rgba(74, 53, 37, 0.14);
+    --wall-fill: #b87c24;
+    --wall-stroke: #7a4f12;
+    --wall-shadow: rgba(40, 26, 14, 0.35);
+    --red-main: #dc2626;
+    --red-light: #fca5a5;
+    --red-dark: #991b1b;
+    --red-glow: rgba(220, 38, 38, 0.35);
+    --blue-main: #2563eb;
+    --blue-light: #93c5fd;
+    --blue-dark: #1e40af;
+    --blue-glow: rgba(37, 99, 235, 0.35);
+    --shadow-elev: 0 10px 28px rgba(45, 32, 18, 0.14);
+  }
+
+  [data-theme="light"][data-finish="jade"] {
+    --bg-app: #edf5f1;
+    --bg-radial: radial-gradient(circle at 18% 0%, #f7fcf9 0%, #e1efe9 70%);
+    --bg-surface: #f8fcfa;
+    --bg-surface-2: #e7f3ee;
+    --bg-surface-3: #d6e9e1;
+    --border-subtle: rgba(18, 66, 52, 0.12);
+    --border-strong: rgba(18, 66, 52, 0.24);
+    --text-primary: #102620;
+    --text-secondary: #3b6358;
+    --text-muted: #648c80;
+    --accent-gold: #b5841d;
+    --accent-emerald: #0c9b62;
+    --accent-danger: #d93848;
+    --board-frame: #1b4338;
+    --board-frame-edge: #2c6454;
+    --board-gutter: #133028;
+    --tile-a: #e8f2ec;
+    --tile-b: #dcebe3;
+    --tile-stroke: rgba(27, 67, 56, 0.14);
+    --wall-fill: #c49223;
+    --wall-stroke: #7d5b0f;
+    --wall-shadow: rgba(12, 36, 28, 0.32);
+    --red-main: #e11d48;
+    --red-light: #fda4af;
+    --red-dark: #9f1239;
+    --red-glow: rgba(225, 29, 72, 0.35);
+    --blue-main: #0284c7;
+    --blue-light: #7dd3fc;
+    --blue-dark: #075985;
+    --blue-glow: rgba(2, 132, 199, 0.35);
+    --shadow-elev: 0 10px 28px rgba(15, 50, 40, 0.12);
+  }
+
+  [data-theme="light"][data-finish="slate"] {
+    --bg-app: #edf1f7;
+    --bg-radial: radial-gradient(circle at 80% 0%, #f9fbff 0%, #e3e9f4 70%);
+    --bg-surface: #fafcff;
+    --bg-surface-2: #ebf0f8;
+    --bg-surface-3: #dce4f1;
+    --border-subtle: rgba(30, 45, 72, 0.12);
+    --border-strong: rgba(30, 45, 72, 0.24);
+    --text-primary: #131c2e;
+    --text-secondary: #4a5975;
+    --text-muted: #7484a3;
+    --accent-gold: #b85d35;
+    --accent-emerald: #0c9b62;
+    --accent-danger: #d93848;
+    --board-frame: #25314a;
+    --board-frame-edge: #3b4c70;
+    --board-gutter: #1c2538;
+    --tile-a: #e9eef7;
+    --tile-b: #dfe6f2;
+    --tile-stroke: rgba(37, 49, 74, 0.14);
+    --wall-fill: #c4683f;
+    --wall-stroke: #7d3e21;
+    --wall-shadow: rgba(20, 30, 50, 0.32);
+    --red-main: #ea580c;
+    --red-light: #fdba74;
+    --red-dark: #9a3412;
+    --red-glow: rgba(234, 88, 12, 0.35);
+    --blue-main: #0284c7;
+    --blue-light: #7dd3fc;
+    --blue-dark: #0369a1;
+    --blue-glow: rgba(2, 132, 199, 0.35);
+    --shadow-elev: 0 10px 28px rgba(20, 35, 65, 0.12);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg-app);
+    background-image: var(--bg-radial);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overscroll-behavior: none;
+    overflow-x: hidden;
+  }
+
+  /* ==================== HEADER ==================== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--red-main), var(--accent-gold) 52%, var(--blue-main));
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    flex-shrink: 0;
+  }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-strong);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-gold);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+  }
+  .icon-btn:hover { background: var(--bg-surface-3); border-color: var(--border-strong); }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn.active {
+    background: var(--accent-gold);
+    color: #14120e;
+    border-color: var(--accent-gold);
+  }
+
+  /* ==================== MAIN LAYOUT ==================== */
+  .app-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px 14px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ==================== BOARD STAGE ==================== */
+  .board-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Compact HUD Strip above board */
+  .hud-strip {
+    width: 100%;
+    max-width: 560px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .player-pill {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 11px;
+    border-radius: 13px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-subtle);
+    transition: border-color var(--transition-med), box-shadow var(--transition-med), transform var(--transition-fast);
+  }
+  .player-pill.active-red {
+    border-color: var(--red-main);
+    box-shadow: 0 0 0 2px var(--red-glow);
+  }
+  .player-pill.active-blue {
+    border-color: var(--blue-main);
+    box-shadow: 0 0 0 2px var(--blue-glow);
+  }
+  .player-pill.right { flex-direction: row-reverse; text-align: right; }
+
+  .pawn-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .pawn-dot.red {
+    background: radial-gradient(circle at 32% 28%, var(--red-light), var(--red-main) 55%, var(--red-dark));
+    box-shadow: 0 2px 8px var(--red-glow);
+  }
+  .pawn-dot.blue {
+    background: radial-gradient(circle at 32% 28%, var(--blue-light), var(--blue-main) 55%, var(--blue-dark));
+    box-shadow: 0 2px 8px var(--blue-glow);
+  }
+
+  .p-meta { display: flex; flex-direction: column; min-width: 0; }
+  .p-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-sub { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+
+  .turn-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-strong);
+    min-width: 96px;
+    text-align: center;
+  }
+  .turn-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  .turn-val { font-size: 13px; font-weight: 800; margin-top: 1px; }
+
+  /* Advantage + Timer Telemetry Bar */
+  .telemetry-row {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .eval-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .eval-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--blue-main);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border-subtle);
+  }
+  .eval-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg, var(--red-dark), var(--red-main));
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .eval-mid {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(255,255,255,0.6);
+    transform: translateX(-50%);
+  }
+  .eval-score {
+    font-family: var(--font-mono);
+    min-width: 68px;
+    text-align: right;
+    color: var(--text-primary);
+  }
+
+  .timer-wrap {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .timer-wrap.visible { display: flex; }
+  .timer-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-surface-3);
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent-emerald);
+    transition: width 120ms linear, background 200ms ease;
+  }
+  .timer-fill.warn { background: #f59e0b; }
+  .timer-fill.danger { background: var(--accent-danger); }
+  .timer-text { font-family: var(--font-mono); min-width: 44px; text-align: right; }
+
+  /* Puzzle Banner (only visible in Puzzles mode) */
+  .puzzle-banner {
+    display: none;
+    width: 100%;
+    max-width: 560px;
+    padding: 10px 14px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(229, 184, 105, 0.16), rgba(47, 214, 140, 0.10));
+    border: 1px solid var(--accent-gold);
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .puzzle-banner.visible { display: flex; }
+  .puzzle-info { display: flex; flex-direction: column; gap: 2px; }
+  .puzzle-title { font-size: 13px; font-weight: 800; color: var(--accent-gold); }
+  .puzzle-desc { font-size: 12px; color: var(--text-primary); }
+  .puzzle-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* AirBot Banter / Tactical Callout Strip */
+  .banter-bar {
+    width: 100%;
+    max-width: 560px;
+    min-height: 28px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .banter-text { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .callout-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(47, 214, 140, 0.18);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(47, 214, 140, 0.4);
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 220ms ease, transform 220ms ease;
+    white-space: nowrap;
+  }
+  .callout-chip.show { opacity: 1; transform: translateY(0); }
+  .callout-chip.warn {
+    background: rgba(244, 91, 105, 0.18);
+    color: var(--accent-danger);
+    border-color: rgba(244, 91, 105, 0.4);
+  }
+
+  /* ==================== BOARD FRAME (2D & 3D) ==================== */
+  #board-frame {
+    position: relative;
+    width: min(94vw, 496px);
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg);
+    background: var(--board-frame);
+    border: 2px solid var(--board-frame-edge);
+    box-shadow: var(--shadow-elev), inset 0 1px 0 rgba(255,255,255,0.12);
+    padding: 10px;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  #board-frame.shake {
+    animation: boardShake 240ms ease;
+  }
+  @keyframes boardShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-3px, 2px); }
+    50% { transform: translate(3px, -2px); }
+    75% { transform: translate(-2px, -1px); }
+  }
+
+  #board-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 12px;
+    background: var(--board-gutter);
+  }
+
+  #board-3d-wrap {
+    position: absolute;
+    inset: 0;
+    display: none;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  #board-3d-wrap.active { display: block; }
+  #board-3d-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #board-3d-canvas:active { cursor: grabbing; }
+
+  .cam-controls {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
+    background: rgba(12, 15, 22, 0.72);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(6px);
+    z-index: 5;
+  }
+  .cam-btn {
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .cam-btn:hover { background: rgba(255,255,255,0.22); }
+
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  /* Floating tactical popup on board */
+  .board-toast {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    transform: translate(-50%, -12px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(14, 18, 26, 0.92);
+    color: #fff;
+    border: 1px solid var(--accent-gold);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease, transform 200ms ease;
+    z-index: 12;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .board-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .board-toast.error { border-color: var(--accent-danger); color: #ffd4d8; }
+
+  /* ==================== MOBILE-FIRST BELOW-BOARD BARRICADE ARSENAL DOCK ==================== */
+  .arsenal-dock {
+    width: 100%;
+    max-width: 560px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-elev);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .arsenal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .arsenal-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .supply-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    color: var(--accent-gold);
+  }
+  .pip-row {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .pip {
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--wall-fill);
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+  .pip.spent { opacity: 0.18; transform: scaleY(0.65); }
+
+  .arsenal-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .barricade-btn {
+    appearance: none;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border-radius: 12px;
+    min-height: 52px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .barricade-btn:hover { background: var(--bg-surface-3); border-color: var(--accent-gold); }
+  .barricade-btn:active { transform: scale(0.97); }
+  .barricade-btn.armed {
+    background: rgba(229, 184, 105, 0.2);
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 2px rgba(229, 184, 105, 0.35);
+    color: var(--accent-gold);
+  }
+  .barricade-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .wall-glyph {
+    display: inline-block;
+    background: var(--wall-fill);
+    border: 1px solid var(--wall-stroke);
+    border-radius: 3px;
+    box-shadow: 0 2px 5px var(--wall-shadow);
+    flex-shrink: 0;
+  }
+  .wall-glyph.h { width: 26px; height: 8px; }
+  .wall-glyph.v { width: 8px; height: 24px; }
+
+  .dock-mini-btn {
+    appearance: none;
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border-radius: 12px;
+    min-height: 52px;
+    min-width: 52px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+  .dock-mini-btn:hover { background: var(--bg-surface-3); border-color: var(--border-strong); }
+  .dock-mini-btn.active { border-color: var(--accent-emerald); color: var(--accent-emerald); }
+  .dock-mini-btn span.ico { font-size: 16px; line-height: 1; }
+
+  .arsenal-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ==================== SIDEBAR PANEL ==================== */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-elev);
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: var(--bg-surface-2);
+    padding: 4px;
+    border-radius: 11px;
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 10px;
+  }
+  .seg-group.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .seg-group.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--text-primary); }
+  .seg-btn.active {
+    background: var(--bg-surface-3);
+    color: var(--text-primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .seg-btn.gm.active {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    color: #fff;
+  }
+
+  .control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .action-btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+  }
+  .action-btn:hover { background: var(--bg-surface-3); }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn.primary {
+    background: linear-gradient(135deg, var(--accent-gold), #c89138);
+    color: #17120a;
+    border-color: transparent;
+  }
+  .action-btn.active {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    background: rgba(47, 214, 140, 0.12);
+  }
+
+  /* Move History */
+  .history-list {
+    max-height: 170px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding-right: 4px;
+  }
+  .hist-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--bg-surface-2);
+  }
+  .hist-num { color: var(--text-muted); }
+  .hist-r { color: var(--red-light); font-weight: 700; }
+  .hist-b { color: var(--blue-light); font-weight: 700; }
+  [data-theme="light"] .hist-r { color: var(--red-main); }
+  [data-theme="light"] .hist-b { color: var(--blue-main); }
+
+  /* Finish Swatches */
+  .finish-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .finish-btn {
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-surface-2);
+    color: var(--text-secondary);
+    border-radius: 9px;
+    padding: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .finish-btn.active { border-color: var(--accent-gold); color: var(--text-primary); }
+  .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* ==================== DRAG GHOST ==================== */
+  #drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+    transform: translate(-50%, -50%);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 19, 28, 0.9);
+    border: 1.5px solid var(--accent-gold);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    white-space: nowrap;
+  }
+  #drag-ghost.valid { border-color: var(--accent-emerald); color: var(--accent-emerald); }
+  #drag-ghost.invalid { border-color: var(--accent-danger); color: var(--accent-danger); }
+
+  /* ==================== MODALS ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 14, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 21px;
+  }
+  .close-btn {
+    border: none;
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .puzzle-item {
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-surface-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+  }
+  .puzzle-item:hover { border-color: var(--accent-gold); transform: translateY(-1px); }
+  .puzzle-item.solved { border-color: var(--accent-emerald); }
+  .puzzle-item-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+  .puzzle-item-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+  .victory-hero {
+    text-align: center;
+    padding: 10px 0 6px;
+  }
+  .victory-crown { font-size: 46px; line-height: 1; margin-bottom: 8px; }
+  .victory-title { font-family: var(--font-display); font-size: 28px; margin: 0 0 6px; }
+  .victory-sub { color: var(--text-secondary); font-size: 14px; margin: 0 0 14px; }
+  .elo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--accent-gold);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--bg-surface-2);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-v { font-size: 18px; font-weight: 800; font-family: var(--font-mono); }
+  .stat-l { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .test-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .test-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--bg-surface-2);
+  }
+  .test-pass { color: var(--accent-emerald); font-weight: 800; }
+  .test-fail { color: var(--accent-danger); font-weight: 800; }
+
+  /* SVG Animations */
+  .legal-ring {
+    animation: pulseRing 1.3s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(0.92); opacity: 0.72; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+  .hint-pulse {
+    animation: hintGlow 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes hintGlow {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+  }
+
+  /* ==================== MOBILE PORTRAIT ERGONOMICS ==================== */
+  @media (max-width: 900px) {
+    .app-shell {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 8px 10px 24px;
+      gap: 10px;
+    }
+    .topbar { padding: 7px 10px; gap: 6px; }
+    .brand-mark { width: 28px; height: 28px; font-size: 13px; }
+    .brand-title { font-size: 15px; }
+    .brand-sub { display: none; }
+    .rank-pill { padding: 4px 8px; font-size: 11px; }
+    .icon-btn { padding: 5px 8px; font-size: 12px; }
+    #board-frame {
+      width: 100%;
+      max-width: 440px;
+      padding: 6px;
+      border-radius: 15px;
+    }
+    .hud-strip { gap: 5px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .player-pill { padding: 5px 7px; gap: 6px; min-width: 0; }
+    .pawn-dot { width: 18px; height: 18px; }
+    .p-name { font-size: 11px; }
+    .p-sub { font-size: 10px; }
+    .turn-badge { min-width: 72px; padding: 4px 6px; }
+    .turn-label { font-size: 9px; }
+    .turn-val { font-size: 11px; }
+    .arsenal-dock { padding: 8px 9px; gap: 6px; }
+    .arsenal-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 6px; }
+    .barricade-btn { min-height: 50px; padding: 6px 6px; gap: 6px; font-size: 12px; }
+    .wall-glyph.h { width: 20px; height: 7px; }
+    .wall-glyph.v { width: 7px; height: 20px; }
+    .dock-mini-btn { min-height: 50px; min-width: 44px; padding: 5px 6px; font-size: 10px; }
+    .pip { width: 6px; height: 10px; }
+    .puzzle-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" id="btn-hub" title="AirGames Hub">
+    <div class="brand-mark">BR</div>
+    <div class="brand-text">
+      <span class="brand-title">Barricade Race</span>
+      <span class="brand-sub">AirGames · WorksBeyond</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="rank-pill" id="btn-rank" title="Rank & Progression">🏆 <span id="rank-label">Bronze · 1200</span></button>
+    <button class="icon-btn" id="btn-view" title="Toggle 2D / 3D Arena">🎲 3D Arena</button>
+    <button class="icon-btn" id="btn-theme" title="Toggle Light / Dark Mode">☀️ Light</button>
+    <button class="icon-btn" id="btn-sound" title="Toggle Sound">🔊</button>
+    <button class="icon-btn" id="btn-rules" title="Official Rules & Guide">📖 Rules</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- LEFT / TOP: BOARD STAGE + BELOW-BOARD BARRICADE ARSENAL -->
+  <section class="board-stage">
+    <!-- Player HUD -->
+    <div class="hud-strip">
+      <div class="player-pill active-red" id="pill-red">
+        <div class="pawn-dot red"></div>
+        <div class="p-meta">
+          <div class="p-name" id="name-red">You (Red)</div>
+          <div class="p-sub"><span id="walls-red">10</span> walls · <span id="dist-red">8</span> steps</div>
+        </div>
+      </div>
+
+      <div class="turn-badge">
+        <div class="turn-label" id="mode-indicator">VS AIRBOT</div>
+        <div class="turn-val" id="turn-val" style="color:var(--red-main)">Red's Turn</div>
+      </div>
+
+      <div class="player-pill right" id="pill-blue">
+        <div class="pawn-dot blue"></div>
+        <div class="p-meta">
+          <div class="p-name" id="name-blue">AirBot (Blue)</div>
+          <div class="p-sub"><span id="walls-blue">10</span> walls · <span id="dist-blue">8</span> steps</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Advantage Bar & Optional Blitz Clock -->
+    <div class="telemetry-row">
+      <div class="eval-wrap" title="Live Engine Advantage (Path Delta + Barricade Economy)">
+        <span>ADV</span>
+        <div class="eval-track">
+          <div class="eval-fill" id="eval-fill"></div>
+          <div class="eval-mid"></div>
+        </div>
+        <span class="eval-score" id="eval-score">EVEN 0.0</span>
+      </div>
+      <div class="timer-wrap" id="timer-wrap">
+        <span>⏱ CLOCK</span>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <span class="timer-text" id="timer-text">15.0s</span>
+      </div>
+    </div>
+
+    <!-- Tactical Puzzle Banner -->
+    <div class="puzzle-banner" id="puzzle-banner">
+      <div class="puzzle-info">
+        <div class="puzzle-title" id="puzzle-title">Puzzle 1: Leapfrog Sprint</div>
+        <div class="puzzle-desc" id="puzzle-desc">Reach Row 1 in a single jump!</div>
+      </div>
+      <div class="puzzle-actions">
+        <button class="icon-btn" id="btn-puzzle-reset">↺ Retry</button>
+        <button class="icon-btn" id="btn-puzzle-list">🧩 All</button>
+      </div>
+    </div>
+
+    <!-- AirBot Banter & Tactical Callout -->
+    <div class="banter-bar">
+      <div class="banter-text" id="banter-text">🤖 AirBot: "Tap your Red pawn to move, or grab a barricade below."</div>
+      <div class="callout-chip" id="callout-chip">⚡ +3 STEP TRAP!</div>
+    </div>
+
+    <!-- 9x9 BOARD FRAME (2D SVG + 3D ARENA CANVAS) -->
+    <div id="board-frame">
+      <svg id="board-svg" viewBox="0 0 540 540" aria-label="Barricade Race 9 by 9 Board"></svg>
+
+      <div id="board-3d-wrap">
+        <canvas id="board-3d-canvas"></canvas>
+        <div class="cam-controls">
+          <button class="cam-btn" id="cam-left" title="Orbit Left">◀</button>
+          <button class="cam-btn" id="cam-right" title="Orbit Right">▶</button>
+          <button class="cam-btn" id="cam-up" title="Tilt Up">▲</button>
+          <button class="cam-btn" id="cam-down" title="Tilt Down">▼</button>
+          <button class="cam-btn" id="cam-reset" title="Reset Camera">⌖</button>
+        </div>
+      </div>
+
+      <canvas id="fx-canvas"></canvas>
+      <div class="board-toast" id="board-toast"></div>
+    </div>
+
+    <!-- BELOW-BOARD MOBILE-FIRST BARRICADE ARSENAL DOCK -->
+    <div class="arsenal-dock" id="arsenal-dock">
+      <div class="arsenal-header">
+        <div class="arsenal-title">🧱 Barricade Arsenal <span id="arsenal-owner" style="color:var(--red-main)">(Red)</span></div>
+        <div class="supply-badge">
+          <div class="pip-row" id="arsenal-pips"></div>
+          <span id="arsenal-count">10/10</span>
+        </div>
+      </div>
+      <div class="arsenal-controls">
+        <button class="barricade-btn" id="btn-wall-h" data-orient="H">
+          <span class="wall-glyph h"></span>
+          <span>Horizontal</span>
+        </button>
+        <button class="barricade-btn" id="btn-wall-v" data-orient="V">
+          <span class="wall-glyph v"></span>
+          <span>Vertical</span>
+        </button>
+        <button class="dock-mini-btn active" id="btn-move-mode" title="Move Pawn Mode">
+          <span class="ico">♟</span>
+          <span>Move</span>
+        </button>
+        <button class="dock-mini-btn" id="btn-hint" title="Coach Tactical Hint">
+          <span class="ico">💡</span>
+          <span>Hint</span>
+        </button>
+      </div>
+      <div class="arsenal-hint" id="arsenal-hint">Tap a barricade then tap between squares — or drag straight onto the board.</div>
+    </div>
+  </section>
+
+  <!-- RIGHT / BOTTOM: CONTROLS, DIFFICULTY, CLOCK, HISTORY, FINISHES -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title"><span>Game Mode</span><span id="streak-badge" style="color:var(--accent-gold)">🔥 Streak: 0</span></div>
+      <div class="seg-group" id="mode-group">
+        <button class="seg-btn active" data-mode="ai">🤖 AirBot</button>
+        <button class="seg-btn" data-mode="local">👥 Local 2P</button>
+        <button class="seg-btn" data-mode="puzzle">🧩 Puzzles</button>
+      </div>
+
+      <div id="ai-diff-section">
+        <div class="card-title"><span>AirBot Strength</span><span id="ai-elo-hint">~1550 ELO</span></div>
+        <div class="seg-group cols-4" id="diff-group">
+          <button class="seg-btn" data-diff="easy">Easy</button>
+          <button class="seg-btn" data-diff="tactical">Tactical</button>
+          <button class="seg-btn active" data-diff="expert">Expert</button>
+          <button class="seg-btn gm" data-diff="grandmaster">👑 GM</button>
+        </div>
+      </div>
+
+      <div class="card-title"><span>Turn Clock (Challenge)</span><span id="clock-mode-label">Untimed</span></div>
+      <div class="seg-group" id="clock-group">
+        <button class="seg-btn active" data-clock="0">Off</button>
+        <button class="seg-btn" data-clock="15">⚡ 15s Blitz</button>
+        <button class="seg-btn" data-clock="30">⏱ 30s Rapid</button>
+      </div>
+
+      <div class="control-grid">
+        <button class="action-btn primary" id="btn-new">✨ New Match</button>
+        <button class="action-btn" id="btn-undo">↩ Undo</button>
+        <button class="action-btn" id="btn-radar">📡 Route Radar</button>
+        <button class="action-btn" id="btn-verify">✅ Run 24 Tests</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Board Finish</span><span>Luxury Craft</span></div>
+      <div class="finish-row" id="finish-group">
+        <button class="finish-btn active" data-finish="walnut"><span class="swatch" style="background:#b87c24"></span>Walnut</button>
+        <button class="finish-btn" data-finish="jade"><span class="swatch" style="background:#1c7c5c"></span>Jade</button>
+        <button class="finish-btn" data-finish="slate"><span class="swatch" style="background:#506a99"></span>Slate</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Move History</span><span id="turn-counter">Turn 1</span></div>
+      <div class="history-list" id="history-list">
+        <div style="color:var(--text-muted);font-family:var(--font-sans);font-size:12px;">No moves yet. Red races to Row 1 (top), Blue races to Row 9 (bottom).</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="drag-ghost">━ Barricade</div>
+
+<!-- RULES MODAL -->
+<div class="modal-backdrop" id="modal-rules">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Official Barricade Race Rules</h2>
+      <button class="close-btn" data-close="modal-rules">✕</button>
+    </div>
+    <div style="font-size:13px;line-height:1.58;color:var(--text-secondary);display:flex;flex-direction:column;gap:10px;">
+      <p><strong style="color:var(--text-primary)">Objective:</strong> Be the first player to move your pawn to <em>any square</em> on your opponent's starting edge. <strong>Red</strong> starts at bottom center (E9) and races to the top edge (Row 1). <strong>Blue</strong> starts at top center (E1) and races to the bottom edge (Row 9).</p>
+      <p><strong style="color:var(--text-primary)">On Your Turn (1 Action):</strong> Either move your pawn <em>or</em> place 1 barricade. Red always moves first. Each player starts with <strong>10 barricades</strong>.</p>
+      <p><strong style="color:var(--text-primary)">Pawn Movement, Jumps &amp; Diagonal Escapes:</strong> Move 1 square orthogonally (up/down/left/right) without crossing barricades. If directly adjacent to your opponent with no barricade between you, you may <strong>jump straight over them</strong>. If a barricade or board edge blocks the straight jump, you may <strong>step diagonally</strong> to an unobstructed side square next to them.</p>
+      <p><strong style="color:var(--text-primary)">Barricade Rules:</strong> Each barricade spans 2 square edges (Horizontal or Vertical). Barricades cannot overlap, cannot cross at the same anchor, and <strong>can never completely seal off</strong> either player from reaching their goal edge (enforced via live BFS pathfinding).</p>
+      <p><strong style="color:var(--text-primary)">Challenge Modes:</strong> Test yourself against <strong>Grandmaster AirBot 👑</strong>, enable the <strong>15s Blitz Clock</strong>, or master all <strong>8 Tactical Puzzles</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PUZZLE SELECTOR MODAL -->
+<div class="modal-backdrop" id="modal-puzzles">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🧩 Tactical Puzzle Challenges</h2>
+      <button class="close-btn" data-close="modal-puzzles">✕</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary);">Sharpen your jumps, diagonal escapes, and labyrinth traps. Every puzzle is verified by the live rule engine.</p>
+    <div class="puzzle-grid" id="puzzle-grid"></div>
+  </div>
+</div>
+
+<!-- VICTORY MODAL -->
+<div class="modal-backdrop" id="modal-victory">
+  <div class="modal-card">
+    <div class="victory-hero">
+      <div class="victory-crown" id="vic-icon">🏆</div>
+      <h2 class="victory-title" id="vic-title">Red Wins!</h2>
+      <p class="victory-sub" id="vic-sub">You reached the opposite edge first.</p>
+      <div class="elo-pill" id="vic-elo">🏆 Bronze · 1218 (+18 ELO)</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-v" id="vic-moves">14</div><div class="stat-l">Total Turns</div></div>
+        <div class="stat-box"><div class="stat-v" id="vic-walls">6</div><div class="stat-l">Walls Used</div></div>
+        <div class="stat-box"><div class="stat-v" id="vic-streak">1</div><div class="stat-l">Win Streak</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="action-btn primary" id="btn-vic-rematch" style="padding:11px 22px;font-size:14px;">✨ Play Again</button>
+        <button class="action-btn" data-close="modal-victory" style="padding:11px 18px;font-size:14px;">Inspect Board</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HUB / RANK MODAL -->
+<div class="modal-backdrop" id="modal-hub">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>AirGames Profile &amp; Career</h2>
+      <button class="close-btn" data-close="modal-hub">✕</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-v" id="hub-elo">1200</div><div class="stat-l">AirBot ELO</div></div>
+      <div class="stat-box"><div class="stat-v" id="hub-wins">0</div><div class="stat-l">Matches Won</div></div>
+      <div class="stat-box"><div class="stat-v" id="hub-puzzles">0/8</div><div class="stat-l">Puzzles Solved</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin:0 0 12px;">
+      <strong>Rank Tiers:</strong> Bronze (&lt;1300) · Silver (1300+) · Gold (1450+) · Platinum (1600+) · Grandmaster (1800+). Defeat higher AirBot tiers to climb faster!
+    </p>
+    <div style="font-size:11px;color:var(--text-muted);text-align:center;">Barricade Race · Exclusively for AirGames by WorksBeyond</div>
+  </div>
+</div>
+
+<!-- VERIFICATION SUITE MODAL -->
+<div class="modal-backdrop" id="modal-verify">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>✅ Engine Verification Suite (24 Tests)</h2>
+      <button class="close-btn" data-close="modal-verify">✕</button>
+    </div>
+    <div id="verify-summary" style="font-size:13px;font-weight:800;margin-bottom:10px;"></div>
+    <div class="test-list" id="verify-list"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. CORE GAME ENGINE — OFFICIAL RULES 1–14 (PURE, DETERMINISTIC, FAST)
+     ========================================================================= */
+  const BOARD_SIZE = 9;
+  const WALL_GRID = 8;
+  const COLS = ['A','B','C','D','E','F','G','H','I'];
+
+  function createInitialState() {
+    return {
+      pawns: { R: { r: 8, c: 4 }, B: { r: 0, c: 4 } },
+      wallsLeft: { R: 10, B: 10 },
+      hWalls: Array.from({ length: WALL_GRID }, () => Array(WALL_GRID).fill(false)),
+      vWalls: Array.from({ length: WALL_GRID }, () => Array(WALL_GRID).fill(false)),
+      wallList: [], // { r, c, o: 'H'|'V', owner: 'R'|'B' }
+      turn: 'R',
+      winner: null,
+      winReason: null,
+      moveCount: 0,
+      lastMove: null,
+      history: []
+    };
+  }
+
+  function cloneState(s) {
+    return {
+      pawns: { R: { ...s.pawns.R }, B: { ...s.pawns.B } },
+      wallsLeft: { R: s.wallsLeft.R, B: s.wallsLeft.B },
+      hWalls: s.hWalls.map(row => row.slice()),
+      vWalls: s.vWalls.map(row => row.slice()),
+      wallList: s.wallList.map(w => ({ ...w })),
+      turn: s.turn,
+      winner: s.winner,
+      winReason: s.winReason,
+      moveCount: s.moveCount,
+      lastMove: s.lastMove ? { ...s.lastMove } : null,
+      history: s.history.map(h => ({ ...h }))
+    };
+  }
+
+  function inBounds(r, c) {
+    return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+  }
+
+  // Returns true if a barricade blocks direct orthogonal step between (r1,c1) and (r2,c2)
+  function isEdgeBlocked(state, r1, c1, r2, c2) {
+    if (!inBounds(r1, c1) || !inBounds(r2, c2)) return true;
+    const dr = r2 - r1;
+    const dc = c2 - c1;
+    if (Math.abs(dr) + Math.abs(dc) !== 1) return true;
+
+    if (dr === 1) { // moving down from (r1,c1) to (r1+1,c1)
+      if (r1 >= WALL_GRID) return true;
+      const left = c1 > 0 && state.hWalls[r1][c1 - 1];
+      const right = c1 < WALL_GRID && state.hWalls[r1][c1];
+      return left || right;
+    }
+    if (dr === -1) { // moving up from (r1,c1) to (r1-1,c1)
+      if (r2 < 0) return true;
+      const left = c1 > 0 && state.hWalls[r2][c1 - 1];
+      const right = c1 < WALL_GRID && state.hWalls[r2][c1];
+      return left || right;
+    }
+    if (dc === 1) { // moving right from (r1,c1) to (r1,c1+1)
+      if (c1 >= WALL_GRID) return true;
+      const top = r1 > 0 && state.vWalls[r1 - 1][c1];
+      const bot = r1 < WALL_GRID && state.vWalls[r1][c1];
+      return top || bot;
+    }
+    if (dc === -1) { // moving left from (r1,c1) to (r1,c1-1)
+      if (c2 < 0) return true;
+      const top = r1 > 0 && state.vWalls[r1 - 1][c2];
+      const bot = r1 < WALL_GRID && state.vWalls[r1][c2];
+      return top || bot;
+    }
+    return true;
+  }
+
+  // Rules 5, 6, 7: Legal pawn moves including straight jumps and conditional diagonal escapes
+  function getLegalPawnMoves(state, player = state.turn) {
+    if (state.winner) return [];
+    const me = state.pawns[player];
+    const oppKey = player === 'R' ? 'B' : 'R';
+    const opp = state.pawns[oppKey];
+    const moves = [];
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    for (const [dr, dc] of dirs) {
+      const nr = me.r + dr;
+      const nc = me.c + dc;
+      if (!inBounds(nr, nc)) continue;
+      if (isEdgeBlocked(state, me.r, me.c, nr, nc)) continue;
+
+      if (nr === opp.r && nc === opp.c) {
+        // Opponent is orthogonally adjacent and unobstructed -> Rule 6: Straight jump
+        const jr = opp.r + dr;
+        const jc = opp.c + dc;
+        if (inBounds(jr, jc) && !isEdgeBlocked(state, opp.r, opp.c, jr, jc)) {
+          moves.push({ r: jr, c: jc, kind: 'jump' });
+        } else {
+          // Rule 7: Straight jump blocked by wall or board edge -> Diagonal escape
+          const sideDirs = dr !== 0 ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
+          for (const [sr, sc] of sideDirs) {
+            const diagR = opp.r + sr;
+            const diagC = opp.c + sc;
+            if (inBounds(diagR, diagC) && !isEdgeBlocked(state, opp.r, opp.c, diagR, diagC)) {
+              moves.push({ r: diagR, c: diagC, kind: 'diag' });
+            }
+          }
+        }
+      } else {
+        moves.push({ r: nr, c: nc, kind: 'step' });
+      }
+    }
+    return moves;
+  }
+
+  // BFS shortest path length & reconstructed path (ignoring opponent pawn per Rule 12)
+  function bfsShortestPath(state, player, needPath = false) {
+    const start = state.pawns[player];
+    const goalRow = player === 'R' ? 0 : BOARD_SIZE - 1;
+    if (start.r === goalRow) {
+      return { dist: 0, path: needPath ? [{ r: start.r, c: start.c }] : null };
+    }
+
+    const visited = new Uint8Array(81);
+    const parent = needPath ? new Int8Array(81).fill(-1) : null;
+    const queue = new Int8Array(81);
+    const dists = new Int8Array(81);
+    let head = 0, tail = 0;
+
+    const startIdx = start.r * 9 + start.c;
+    visited[startIdx] = 1;
+    queue[tail] = startIdx;
+    dists[tail] = 0;
+    tail++;
+
+    // Order directions toward goal first for cleaner natural paths
+    const dirs = player === 'R'
+      ? [[-1, 0], [0, -1], [0, 1], [1, 0]]
+      : [[1, 0], [0, -1], [0, 1], [-1, 0]];
+
+    while (head < tail) {
+      const idx = queue[head];
+      const d = dists[head];
+      head++;
+      const r = (idx / 9) | 0;
+      const c = idx % 9;
+
+      for (let i = 0; i < 4; i++) {
+        const nr = r + dirs[i][0];
+        const nc = c + dirs[i][1];
+        if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) continue;
+        const nIdx = nr * 9 + nc;
+        if (visited[nIdx]) continue;
+        if (isEdgeBlocked(state, r, c, nr, nc)) continue;
+
+        visited[nIdx] = 1;
+        if (needPath) parent[nIdx] = idx;
+        if (nr === goalRow) {
+          if (!needPath) return { dist: d + 1, path: null };
+          const path = [];
+          let cur = nIdx;
+          while (cur !== -1) {
+            path.push({ r: (cur / 9) | 0, c: cur % 9 });
+            cur = parent[cur];
+          }
+          path.reverse();
+          return { dist: d + 1, path };
+        }
+        queue[tail] = nIdx;
+        dists[tail] = d + 1;
+        tail++;
+      }
+    }
+    return { dist: Infinity, path: null };
+  }
+
+  // Rules 8, 9, 10, 11, 12: Validate barricade placement
+  function validateWallPlacement(state, r, c, o, player = state.turn) {
+    if (state.winner) return { ok: false, reason: 'Game already finished' };
+    if (state.wallsLeft[player] <= 0) return { ok: false, reason: 'No barricades left' };
+    if (r < 0 || r >= WALL_GRID || c < 0 || c >= WALL_GRID) return { ok: false, reason: 'Out of bounds' };
+    if (o !== 'H' && o !== 'V') return { ok: false, reason: 'Invalid orientation' };
+
+    if (o === 'H') {
+      if (state.hWalls[r][c]) return { ok: false, reason: 'Already occupied' };
+      if (state.vWalls[r][c]) return { ok: false, reason: 'Cannot cross barricade' };
+      if ((c > 0 && state.hWalls[r][c - 1]) || (c < WALL_GRID - 1 && state.hWalls[r][c + 1])) {
+        return { ok: false, reason: 'Overlaps existing barricade' };
+      }
+      state.hWalls[r][c] = true;
+      const rOk = bfsShortestPath(state, 'R', false).dist < Infinity;
+      const bOk = rOk && bfsShortestPath(state, 'B', false).dist < Infinity;
+      state.hWalls[r][c] = false;
+      if (!rOk || !bOk) return { ok: false, reason: 'Cannot seal off all routes' };
+      return { ok: true, reason: '' };
+    } else {
+      if (state.vWalls[r][c]) return { ok: false, reason: 'Already occupied' };
+      if (state.hWalls[r][c]) return { ok: false, reason: 'Cannot cross barricade' };
+      if ((r > 0 && state.vWalls[r - 1][c]) || (r < WALL_GRID - 1 && state.vWalls[r + 1][c])) {
+        return { ok: false, reason: 'Overlaps existing barricade' };
+      }
+      state.vWalls[r][c] = true;
+      const rOk = bfsShortestPath(state, 'R', false).dist < Infinity;
+      const bOk = rOk && bfsShortestPath(state, 'B', false).dist < Infinity;
+      state.vWalls[r][c] = false;
+      if (!rOk || !bOk) return { ok: false, reason: 'Cannot seal off all routes' };
+      return { ok: true, reason: '' };
+    }
+  }
+
+  function applyPawnMove(state, r, c) {
+    const player = state.turn;
+    const legal = getLegalPawnMoves(state, player);
+    const match = legal.find(m => m.r === r && m.c === c);
+    if (!match) return { ok: false, reason: 'Illegal pawn move' };
+
+    const from = { ...state.pawns[player] };
+    state.pawns[player] = { r, c };
+    state.moveCount++;
+    const notation = `${COLS[c]}${9 - r}${match.kind === 'jump' ? '⚡' : match.kind === 'diag' ? '↗' : ''}`;
+    state.lastMove = { type: 'move', player, from, to: { r, c }, kind: match.kind, notation };
+    state.history.push(state.lastMove);
+
+    // Rule 3: Immediate victory check
+    if ((player === 'R' && r === 0) || (player === 'B' && r === BOARD_SIZE - 1)) {
+      state.winner = player;
+      state.winReason = 'edge';
+    } else {
+      state.turn = player === 'R' ? 'B' : 'R';
+    }
+    return { ok: true, move: state.lastMove };
+  }
+
+  function applyWallPlacement(state, r, c, o) {
+    const player = state.turn;
+    const check = validateWallPlacement(state, r, c, o, player);
+    if (!check.ok) return check;
+
+    const opp = player === 'R' ? 'B' : 'R';
+    const oppDistBefore = bfsShortestPath(state, opp, false).dist;
+
+    if (o === 'H') state.hWalls[r][c] = true;
+    else state.vWalls[r][c] = true;
+
+    const oppDistAfter = bfsShortestPath(state, opp, false).dist;
+    const trapDelta = oppDistAfter - oppDistBefore;
+
+    state.wallsLeft[player]--;
+    state.wallList.push({ r, c, o, owner: player, placedAt: performance.now() });
+    state.moveCount++;
+    const notation = `${o}-${COLS[c].toLowerCase()}${8 - r}`;
+    state.lastMove = { type: 'wall', player, r, c, o, trapDelta, notation };
+    state.history.push(state.lastMove);
+    state.turn = opp;
+    return { ok: true, move: state.lastMove };
+  }
+
+  /* =========================================================================
+     2. UPGRADED 4-TIER AIRBOT AI (EASY, TACTICAL, EXPERT, GRANDMASTER 👑)
+     ========================================================================= */
+  function evaluateState(state, aiPlayer) {
+    const opp = aiPlayer === 'R' ? 'B' : 'R';
+    if (state.winner === aiPlayer) return 10000 - state.moveCount;
+    if (state.winner === opp) return -10000 + state.moveCount;
+
+    const aiRes = bfsShortestPath(state, aiPlayer, false);
+    const oppRes = bfsShortestPath(state, opp, false);
+
+    // Path difference is king; tempo bonus if it's AI's turn; wall conservation matters more in midgame
+    const pathDiff = oppRes.dist - aiRes.dist;
+    const wallDiff = state.wallsLeft[aiPlayer] - state.wallsLeft[opp];
+    const tempo = state.turn === aiPlayer ? 0.45 : -0.45;
+    const centerBonus = (4 - Math.abs(state.pawns[aiPlayer].c - 4)) * 0.08;
+    const urgency = oppRes.dist <= 3 ? (4 - oppRes.dist) * 1.4 : 0;
+
+    return pathDiff * 4.8 + wallDiff * 1.15 + tempo + centerBonus - urgency;
+  }
+
+  // Generate high-value candidate walls near opponent's shortest path, opponent pawn, and existing walls
+  function getCandidateWalls(state, player, maxCandidates = 22) {
+    if (state.wallsLeft[player] <= 0) return [];
+    const opp = player === 'R' ? 'B' : 'R';
+    const oppPath = bfsShortestPath(state, opp, true).path || [state.pawns[opp]];
+    const me = state.pawns[player];
+    const seen = new Set();
+    const scored = [];
+
+    const addNear = (r, c, priority) => {
+      for (let dr = -1; dr <= 0; dr++) {
+        for (let dc = -1; dc <= 0; dc++) {
+          const wr = r + dr;
+          const wc = c + dc;
+          if (wr < 0 || wr >= WALL_GRID || wc < 0 || wc >= WALL_GRID) continue;
+          for (const o of ['H', 'V']) {
+            const key = (wr << 4) | (wc << 1) | (o === 'H' ? 0 : 1);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            scored.push({ r: wr, c: wc, o, prio: priority });
+          }
+        }
+      }
+    };
+
+    // Prioritize anchors along first 6 steps of opponent's shortest path
+    const limit = Math.min(oppPath.length, 6);
+    for (let i = 0; i < limit; i++) {
+      addNear(oppPath[i].r, oppPath[i].c, 10 - i);
+    }
+    // Also consider anchors extending existing walls (corridor traps)
+    for (let i = Math.max(0, state.wallList.length - 6); i < state.wallList.length; i++) {
+      const w = state.wallList[i];
+      addNear(w.r, w.c, 4);
+      addNear(w.r + 1, w.c + 1, 3);
+    }
+    // Defensive walls near self
+    addNear(me.r, me.c, 2);
+
+    const oppBefore = oppPath.length - 1;
+    const meBefore = bfsShortestPath(state, player, false).dist;
+    const valid = [];
+
+    for (const cand of scored) {
+      if (!validateWallPlacement(state, cand.r, cand.c, cand.o, player).ok) continue;
+      // Quick delta check
+      if (cand.o === 'H') state.hWalls[cand.r][cand.c] = true;
+      else state.vWalls[cand.r][cand.c] = true;
+      const oppAfter = bfsShortestPath(state, opp, false).dist;
+      const meAfter = bfsShortestPath(state, player, false).dist;
+      if (cand.o === 'H') state.hWalls[cand.r][cand.c] = false;
+      else state.vWalls[cand.r][cand.c] = false;
+
+      const netGain = (oppAfter - oppBefore) - (meAfter - meBefore) * 1.15;
+      if (netGain > 0 || (oppBefore <= 4 && oppAfter > oppBefore)) {
+        valid.push({ type: 'wall', r: cand.r, c: cand.c, o: cand.o, quickScore: netGain * 5 + cand.prio * 0.25 });
+      }
+    }
+
+    valid.sort((a, b) => b.quickScore - a.quickScore);
+    return valid.slice(0, maxCandidates);
+  }
+
+  function generateOrderedActions(state, player, wallCap) {
+    const actions = [];
+    const pawnMoves = getLegalPawnMoves(state, player);
+    const goalRow = player === 'R' ? 0 : 8;
+
+    for (const m of pawnMoves) {
+      const saved = state.pawns[player];
+      state.pawns[player] = { r: m.r, c: m.c };
+      const d = bfsShortestPath(state, player, false).dist;
+      state.pawns[player] = saved;
+      const winBonus = m.r === goalRow ? 1000 : 0;
+      const jumpBonus = m.kind === 'jump' ? 1.5 : m.kind === 'diag' ? 0.8 : 0;
+      actions.push({ type: 'move', r: m.r, c: m.c, quickScore: winBonus - d * 4 + jumpBonus });
+    }
+
+    const wallMoves = getCandidateWalls(state, player, wallCap);
+    for (const w of wallMoves) actions.push(w);
+    actions.sort((a, b) => b.quickScore - a.quickScore);
+    return actions;
+  }
+
+  function alphaBeta(state, depth, alpha, beta, maximizing, aiPlayer, wallCap) {
+    if (depth === 0 || state.winner) {
+      return { score: evaluateState(state, aiPlayer), action: null };
+    }
+    const curPlayer = state.turn;
+    const actions = generateOrderedActions(state, curPlayer, wallCap);
+    if (actions.length === 0) return { score: evaluateState(state, aiPlayer), action: null };
+
+    let bestAction = actions[0];
+    if (maximizing) {
+      let maxEval = -Infinity;
+      for (const act of actions) {
+        const next = cloneState(state);
+        if (act.type === 'move') applyPawnMove(next, act.r, act.c);
+        else applyWallPlacement(next, act.r, act.c, act.o);
+        const res = alphaBeta(next, depth - 1, alpha, beta, false, aiPlayer, Math.max(6, Math.floor(wallCap * 0.6)));
+        if (res.score > maxEval) {
+          maxEval = res.score;
+          bestAction = act;
+        }
+        alpha = Math.max(alpha, res.score);
+        if (beta <= alpha) break;
+      }
+      return { score: maxEval, action: bestAction };
+    } else {
+      let minEval = Infinity;
+      for (const act of actions) {
+        const next = cloneState(state);
+        if (act.type === 'move') applyPawnMove(next, act.r, act.c);
+        else applyWallPlacement(next, act.r, act.c, act.o);
+        const res = alphaBeta(next, depth - 1, alpha, beta, true, aiPlayer, Math.max(6, Math.floor(wallCap * 0.6)));
+        if (res.score < minEval) {
+          minEval = res.score;
+          bestAction = act;
+        }
+        beta = Math.min(beta, res.score);
+        if (beta <= alpha) break;
+      }
+      return { score: minEval, action: bestAction };
+    }
+  }
+
+  function chooseAirBotAction(state, difficulty = 'expert') {
+    const ai = state.turn;
+    const opp = ai === 'R' ? 'B' : 'R';
+    const legalMoves = getLegalPawnMoves(state, ai);
+    const goalRow = ai === 'R' ? 0 : 8;
+
+    // Immediate winning move always takes priority
+    const winMove = legalMoves.find(m => m.r === goalRow);
+    if (winMove) return { type: 'move', r: winMove.r, c: winMove.c };
+
+    const aiDist = bfsShortestPath(state, ai, false).dist;
+    const oppDist = bfsShortestPath(state, opp, false).dist;
+
+    // Opening discipline for Expert & GM: advance cleanly on first 2 moves if unblocked
+    if ((difficulty === 'expert' || difficulty === 'grandmaster') && state.moveCount < 3 && aiDist <= oppDist + 1) {
+      const forward = legalMoves.find(m => (ai === 'B' ? m.r > state.pawns[ai].r : m.r < state.pawns[ai].r) && m.c === state.pawns[ai].c);
+      if (forward) return { type: 'move', r: forward.r, c: forward.c };
+    }
+
+    // Endgame pure race: if opponent has 0 walls and AI is strictly ahead, just sprint!
+    if (state.wallsLeft[opp] === 0 && aiDist <= oppDist) {
+      let bestM = legalMoves[0], bestD = Infinity;
+      for (const m of legalMoves) {
+        const next = cloneState(state);
+        applyPawnMove(next, m.r, m.c);
+        const d = bfsShortestPath(next, ai, false).dist;
+        if (d < bestD) { bestD = d; bestM = m; }
+      }
+      return { type: 'move', r: bestM.r, c: bestM.c };
+    }
+
+    if (difficulty === 'easy') {
+      // 75% move toward goal, 25% place a decent wall
+      if (state.wallsLeft[ai] > 0 && Math.random() < 0.25) {
+        const walls = getCandidateWalls(state, ai, 8);
+        if (walls.length > 0) return walls[Math.floor(Math.random() * Math.min(3, walls.length))];
+      }
+      const ranked = legalMoves.map(m => {
+        const next = cloneState(state);
+        applyPawnMove(next, m.r, m.c);
+        return { m, d: bfsShortestPath(next, ai, false).dist };
+      }).sort((a, b) => a.d - b.d);
+      const pick = Math.random() < 0.8 ? ranked[0] : ranked[Math.min(1, ranked.length - 1)];
+      return { type: 'move', r: pick.m.r, c: pick.m.c };
+    }
+
+    if (difficulty === 'tactical') {
+      const res = alphaBeta(state, 1, -Infinity, Infinity, true, ai, 14);
+      return res.action || { type: 'move', r: legalMoves[0].r, c: legalMoves[0].c };
+    }
+
+    if (difficulty === 'expert') {
+      const res = alphaBeta(state, 2, -Infinity, Infinity, true, ai, 14);
+      return res.action || { type: 'move', r: legalMoves[0].r, c: legalMoves[0].c };
+    }
+
+    // GRANDMASTER 👑: Depth-3 Alpha-Beta with sharp wall pruning
+    const res = alphaBeta(state, 3, -Infinity, Infinity, true, ai, 10);
+    return res.action || { type: 'move', r: legalMoves[0].r, c: legalMoves[0].c };
+  }
+
+  /* =========================================================================
+     3. 8 HAND-CRAFTED, BFS-VERIFIED TACTICAL PUZZLES
+     ========================================================================= */
+  const PUZZLES = [
+    {
+      id: 'p1',
+      title: '1. Leapfrog Sprint',
+      desc: 'Blue blocks your direct square. Jump straight over Blue to win immediately!',
+      par: 1,
+      goalType: 'win',
+      setup: { R: [2, 4], B: [1, 4], wR: 2, wB: 2, walls: [[2, 3, 'V'], [2, 4, 'V']] }
+    },
+    {
+      id: 'p2',
+      title: '2. The Diagonal Escape',
+      desc: 'A barricade blocks the straight jump over Blue. Use a diagonal sidestep to reach Row 1!',
+      par: 1,
+      goalType: 'win',
+      setup: { R: [1, 4], B: [0, 4], wR: 1, wB: 1, walls: [[0, 3, 'V']] }
+    },
+    {
+      id: 'p3',
+      title: '3. The +3 Detour Trap',
+      desc: 'Place ONE barricade that increases Blue\'s shortest path by at least +3 steps!',
+      par: 1,
+      goalType: 'trap3',
+      setup: { R: [6, 4], B: [5, 4], wR: 4, wB: 2, walls: [[5, 2, 'H'], [5, 5, 'H']] }
+    },
+    {
+      id: 'p4',
+      title: '4. Corridor Lock',
+      desc: 'Blue is racing down the right wing. Seal their lane to force a +3 detour!',
+      par: 1,
+      goalType: 'trap3',
+      setup: { R: [5, 2], B: [4, 7], wR: 3, wB: 2, walls: [[4, 5, 'V'], [6, 5, 'V'], [3, 6, 'H']] }
+    },
+    {
+      id: 'p5',
+      title: '5. Double-Jump Race',
+      desc: 'Outsmart Tactical AirBot from this tense endgame with only 2 walls left.',
+      par: 5,
+      goalType: 'win',
+      aiDiff: 'tactical',
+      setup: { R: [4, 4], B: [5, 4], wR: 2, wB: 1, walls: [[3, 3, 'H'], [5, 4, 'H']] }
+    },
+    {
+      id: 'p6',
+      title: '6. Corner Sidestep',
+      desc: 'Blue tries to pin you on the edge. Find the diagonal escape and win the race!',
+      par: 3,
+      goalType: 'win',
+      aiDiff: 'tactical',
+      setup: { R: [2, 1], B: [1, 1], wR: 1, wB: 0, walls: [[0, 0, 'H'], [1, 1, 'V']] }
+    },
+    {
+      id: 'p7',
+      title: '7. Last Barricade Stand',
+      desc: 'Blue is 2 steps from winning and you are 3 steps away. Use your last wall to win!',
+      par: 4,
+      goalType: 'win',
+      aiDiff: 'expert',
+      setup: { R: [3, 4], B: [6, 4], wR: 1, wB: 0, walls: [[6, 2, 'H'], [6, 5, 'H']] }
+    },
+    {
+      id: 'p8',
+      title: '8. Grandmaster\'s Labyrinth',
+      desc: 'Beat Grandmaster AirBot from a sharp midgame maze with 4 walls each.',
+      par: 9,
+      goalType: 'win',
+      aiDiff: 'grandmaster',
+      setup: { R: [5, 3], B: [3, 5], wR: 4, wB: 4, walls: [[4, 2, 'H'], [4, 5, 'H'], [2, 4, 'V'], [5, 3, 'V']] }
+    }
+  ];
+
+  function buildPuzzleState(puzzle) {
+    const s = createInitialState();
+    s.pawns.R = { r: puzzle.setup.R[0], c: puzzle.setup.R[1] };
+    s.pawns.B = { r: puzzle.setup.B[0], c: puzzle.setup.B[1] };
+    s.wallsLeft.R = puzzle.setup.wR;
+    s.wallsLeft.B = puzzle.setup.wB;
+    for (const [r, c, o] of puzzle.setup.walls) {
+      if (o === 'H') s.hWalls[r][c] = true;
+      else s.vWalls[r][c] = true;
+      s.wallList.push({ r, c, o, owner: 'B', placedAt: 0 });
+    }
+    return s;
+  }
+
+  /* =========================================================================
+     4. WEB AUDIO SYNTHESIZER (TACTILE BOARD + COMBO FEEDBACK)
+     ========================================================================= */
+  const Sound = (() => {
+    let ctx = null;
+    let enabled = true;
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = 'sine', gainVal = 0.14, slideTo = null) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(gainVal, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    return {
+      isEnabled: () => enabled,
+      toggle: () => { enabled = !enabled; return enabled; },
+      move: () => tone(310, 0.09, 'triangle', 0.14, 180),
+      jump: () => { tone(360, 0.11, 'sine', 0.16, 620); setTimeout(() => tone(520, 0.1, 'triangle', 0.12, 740), 70); },
+      wall: () => { tone(150, 0.14, 'square', 0.11, 70); tone(240, 0.08, 'triangle', 0.1, 110); },
+      trap: () => { tone(523, 0.11, 'triangle', 0.15); setTimeout(() => tone(659, 0.14, 'triangle', 0.15), 85); },
+      error: () => tone(165, 0.15, 'sawtooth', 0.09, 110),
+      tick: () => tone(880, 0.04, 'sine', 0.06),
+      win: () => {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.24, 'triangle', 0.16), i * 105));
+      }
+    };
+  })();
+
+  /* =========================================================================
+     5. PERSISTENT CAREER PROFILE (ELO, STREAK, PUZZLES)
+     ========================================================================= */
+  const STORAGE_KEY = 'airgames_barricade_race_v3';
+  let profile = { elo: 1200, wins: 0, streak: 0, bestStreak: 0, solvedPuzzles: [] };
+
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) profile = { ...profile, ...JSON.parse(raw) };
+    } catch (_) {}
+  }
+  function saveProfile() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
+  }
+  function getRankTitle(elo) {
+    if (elo >= 1800) return 'Grandmaster';
+    if (elo >= 1600) return 'Platinum';
+    if (elo >= 1450) return 'Gold';
+    if (elo >= 1300) return 'Silver';
+    return 'Bronze';
+  }
+  function getAiRating(diff) {
+    return { easy: 1050, tactical: 1320, expert: 1550, grandmaster: 1850 }[diff] || 1550;
+  }
+  function updateElo(won, diff) {
+    const aiElo = getAiRating(diff);
+    const expected = 1 / (1 + Math.pow(10, (aiElo - profile.elo) / 400));
+    const k = 32;
+    const delta = Math.round(k * ((won ? 1 : 0) - expected));
+    profile.elo = Math.max(800, profile.elo + delta);
+    if (won) {
+      profile.wins++;
+      profile.streak++;
+      profile.bestStreak = Math.max(profile.bestStreak, profile.streak);
+    } else {
+      profile.streak = 0;
+    }
+    saveProfile();
+    return delta;
+  }
+
+  /* =========================================================================
+     6. APPLICATION STATE & DOM REFERENCES
+     ========================================================================= */
+  let state = createInitialState();
+  let undoStack = [];
+  let gameMode = 'ai'; // 'ai' | 'local' | 'puzzle'
+  let aiDifficulty = 'expert';
+  let activePuzzleIdx = 0;
+  let viewMode = '2d'; // '2d' | '3d'
+  let showRadar = false;
+  let selectedPawn = false;
+  let armedWall = null; // null | 'H' | 'V'
+  let hoverWall = null; // { r, c, o, ok, reason }
+  let hintAction = null; // { type, r, c, o? }
+  let aiGenToken = 0;
+  let aiThinking = false;
+
+  // Blitz / Rapid Clock
+  let clockLimit = 0; // 0 = off, 15, 30
+  let clockRemaining = 0;
+  let clockTimerId = null;
+  let lastTickSec = -1;
+
+  // 3D Camera State
+  const cam3d = { yaw: 0.0, pitch: 0.78, zoom: 1.0, dragging: false, lastX: 0, lastY: 0 };
+
+  // FX Particles
+  let particles = [];
+  let fxRunning = false;
+
+  const $ = id => document.getElementById(id);
+  const svg = $('board-svg');
+  const boardFrame = $('board-frame');
+  const canvas3d = $('board-3d-canvas');
+  const fxCanvas = $('fx-canvas');
+  const dragGhost = $('drag-ghost');
+
+  /* =========================================================================
+     7. FX PARTICLE ENGINE (WALL SLAM, JUMP SPARKS, VICTORY CONFETTI)
+     ========================================================================= */
+  function spawnParticles(xNorm, yNorm, color, count = 14, spread = 4.5) {
+    const rect = boardFrame.getBoundingClientRect();
+    const x = xNorm * rect.width;
+    const y = yNorm * rect.height;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1 + Math.random() * spread;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2,
+        life: 1,
+        decay: 0.024 + Math.random() * 0.02,
+        size: 3 + Math.random() * 4,
+        color
+      });
+    }
+    if (!fxRunning) runFxLoop();
+  }
+
+  function spawnVictoryConfetti() {
+    const colors = ['#ef4444', '#3b82f6', '#e5b869', '#2fd68c', '#f472b6'];
+    for (let i = 0; i < 6; i++) {
+      spawnParticles(0.15 + Math.random() * 0.7, 0.25 + Math.random() * 0.35, colors[i % colors.length], 16, 6);
+    }
+  }
+
+  function runFxLoop() {
+    fxRunning = true;
+    const rect = boardFrame.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (fxCanvas.width !== Math.round(rect.width * dpr) || fxCanvas.height !== Math.round(rect.height * dpr)) {
+      fxCanvas.width = Math.round(rect.width * dpr);
+      fxCanvas.height = Math.round(rect.height * dpr);
+    }
+    const ctx = fxCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (particles.length > 0) requestAnimationFrame(runFxLoop);
+    else fxRunning = false;
+  }
+
+  function triggerBoardShake() {
+    boardFrame.classList.remove('shake');
+    void boardFrame.offsetWidth;
+    boardFrame.classList.add('shake');
+  }
+
+  /* =========================================================================
+     8. TOASTS, CALLOUTS & AIRBOT BANTER
+     ========================================================================= */
+  let toastTimeout = null;
+  function showBoardToast(msg, isError = false) {
+    const el = $('board-toast');
+    el.textContent = msg;
+    el.className = 'board-toast show' + (isError ? ' error' : '');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  let calloutTimeout = null;
+  function showCallout(msg, isWarn = false) {
+    const el = $('callout-chip');
+    el.textContent = msg;
+    el.className = 'callout-chip show' + (isWarn ? ' warn' : '');
+    clearTimeout(calloutTimeout);
+    calloutTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  const BANTER = {
+    start: [
+      '🤖 AirBot: "Tap your Red pawn to move, or drag a barricade below."',
+      '🤖 AirBot: "Every barricade counts. Ready for a labyrinth?"'
+    ],
+    playerTrap: [
+      '🤖 AirBot: "Clever detour! Recalculating my route..."',
+      '🤖 AirBot: "Ouch—that barricade hurt my tempo!"'
+    ],
+    aiTrap: [
+      '🤖 AirBot: "Enjoy the scenic route!"',
+      '🤖 AirBot: "Boxed in. Let\'s see your escape plan."'
+    ],
+    jump: [
+      '🤖 AirBot: "Leapfrog! Bold move."',
+      '🤖 AirBot: "Right over my head—respect."'
+    ],
+    diag: [
+      '🤖 AirBot: "Sharp diagonal sidestep!"',
+      '🤖 AirBot: "Classic blocked-jump escape."'
+    ],
+    close: [
+      '🤖 AirBot: "Down to the wire—every step matters now!"',
+      '🤖 AirBot: "Final sprint! Don\'t blink."'
+    ],
+    thinking: [
+      '🤖 AirBot is calculating corridors...',
+      '🤖 AirBot is scanning traps...'
+    ]
+  };
+  function setBanter(key, customText = null) {
+    if (customText) {
+      $('banter-text').textContent = customText;
+      return;
+    }
+    const list = BANTER[key] || BANTER.start;
+    $('banter-text').textContent = list[Math.floor(Math.random() * list.length)];
+  }
+
+  /* =========================================================================
+     9. TURN CLOCK (OPTIONAL BLITZ / RAPID CHALLENGE)
+     ========================================================================= */
+  function stopClock() {
+    if (clockTimerId) {
+      clearInterval(clockTimerId);
+      clockTimerId = null;
+    }
+  }
+
+  function startTurnClock() {
+    stopClock();
+    const wrap = $('timer-wrap');
+    if (clockLimit <= 0 || state.winner || gameMode === 'puzzle') {
+      wrap.classList.remove('visible');
+      return;
+    }
+    wrap.classList.add('visible');
+    clockRemaining = clockLimit;
+    lastTickSec = Math.ceil(clockRemaining);
+    updateClockUI();
+
+    const startTs = performance.now();
+    clockTimerId = setInterval(() => {
+      if (state.winner) { stopClock(); return; }
+      const elapsed = (performance.now() - startTs) / 1000;
+      clockRemaining = Math.max(0, clockLimit - elapsed);
+      const curSec = Math.ceil(clockRemaining);
+      if (curSec <= 5 && curSec > 0 && curSec !== lastTickSec) {
+        lastTickSec = curSec;
+        Sound.tick();
+      }
+      updateClockUI();
+      if (clockRemaining <= 0) {
+        stopClock();
+        const loser = state.turn;
+        state.winner = loser === 'R' ? 'B' : 'R';
+        state.winReason = 'timeout';
+        handleGameOver();
+      }
+    }, 80);
+  }
+
+  function updateClockUI() {
+    const pct = clockLimit > 0 ? Math.max(0, Math.min(100, (clockRemaining / clockLimit) * 100)) : 100;
+    const fill = $('timer-fill');
+    fill.style.width = `${pct}%`;
+    fill.className = 'timer-fill' + (clockRemaining <= 5 ? ' danger' : clockRemaining <= 10 ? ' warn' : '');
+    $('timer-text').textContent = `${clockRemaining.toFixed(1)}s`;
+  }
+
+  /* =========================================================================
+     10. 2D TACTICAL SVG RENDERER
+     ========================================================================= */
+  const PAD = 24;
+  const CELL = 44;
+  const GAP = 12;
+  const STEP = CELL + GAP; // 56 * 9 - 12 = 492; 492 + 48 = 540
+
+  function cellXY(r, c) {
+    return { x: PAD + c * STEP, y: PAD + r * STEP };
+  }
+
+  function wallRect(r, c, o) {
+    const tl = cellXY(r, c);
+    if (o === 'H') {
+      return { x: tl.x, y: tl.y + CELL + 1, w: CELL * 2 + GAP, h: GAP - 2 };
+    }
+    return { x: tl.x + CELL + 1, y: tl.y, w: GAP - 2, h: CELL * 2 + GAP };
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function render2D() {
+    svg.innerHTML = '';
+
+    // Defs for pawn gradients & glows
+    const defs = svgEl('defs');
+    defs.innerHTML = `
+      <radialGradient id="grad-red" cx="32%" cy="28%" r="70%">
+        <stop offset="0%" stop-color="var(--red-light)"/>
+        <stop offset="55%" stop-color="var(--red-main)"/>
+        <stop offset="100%" stop-color="var(--red-dark)"/>
+      </radialGradient>
+      <radialGradient id="grad-blue" cx="32%" cy="28%" r="70%">
+        <stop offset="0%" stop-color="var(--blue-light)"/>
+        <stop offset="55%" stop-color="var(--blue-main)"/>
+        <stop offset="100%" stop-color="var(--blue-dark)"/>
+      </radialGradient>
+      <filter id="shadow-soft" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.45"/>
+      </filter>
+    `;
+    svg.appendChild(defs);
+
+    // Goal edge glow strips
+    svg.appendChild(svgEl('rect', { x: PAD, y: 6, width: 492, height: 6, rx: 3, fill: 'var(--red-main)', opacity: 0.55 }));
+    svg.appendChild(svgEl('rect', { x: PAD, y: 528, width: 492, height: 6, rx: 3, fill: 'var(--blue-main)', opacity: 0.55 }));
+
+    // Coordinate labels
+    for (let i = 0; i < 9; i++) {
+      const colTxt = svgEl('text', {
+        x: PAD + i * STEP + CELL / 2, y: 20,
+        'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700',
+        fill: 'var(--text-muted)', opacity: '0.8'
+      });
+      colTxt.textContent = COLS[i];
+      svg.appendChild(colTxt);
+
+      const rowTxt = svgEl('text', {
+        x: 11, y: PAD + i * STEP + CELL / 2 + 3.5,
+        'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700',
+        fill: 'var(--text-muted)', opacity: '0.8'
+      });
+      rowTxt.textContent = String(9 - i);
+      svg.appendChild(rowTxt);
+    }
+
+    // 81 Playable Squares
+    const legalMoves = selectedPawn ? getLegalPawnMoves(state, state.turn) : [];
+    const legalMap = new Map(legalMoves.map(m => [`${m.r},${m.c}`, m]));
+
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const { x, y } = cellXY(r, c);
+        const isLastDest = state.lastMove && state.lastMove.type === 'move' && state.lastMove.to.r === r && state.lastMove.to.c === c;
+        const fill = (r + c) % 2 === 0 ? 'var(--tile-a)' : 'var(--tile-b)';
+        const rect = svgEl('rect', {
+          x, y, width: CELL, height: CELL, rx: 7,
+          fill,
+          stroke: isLastDest ? 'var(--accent-gold)' : 'var(--tile-stroke)',
+          'stroke-width': isLastDest ? 2 : 1,
+          'data-cell': `${r},${c}`,
+          style: 'cursor:pointer'
+        });
+        svg.appendChild(rect);
+
+        // Legal destination indicator
+        const lm = legalMap.get(`${r},${c}`);
+        if (lm) {
+          const cx = x + CELL / 2, cy = y + CELL / 2;
+          const ringColor = lm.kind === 'step' ? 'var(--accent-emerald)' : '#fbbf24';
+          svg.appendChild(svgEl('circle', {
+            cx, cy, r: 15, fill: ringColor, opacity: 0.22,
+            class: 'legal-ring', 'pointer-events': 'none'
+          }));
+          svg.appendChild(svgEl('circle', {
+            cx, cy, r: 7, fill: ringColor,
+            'pointer-events': 'none'
+          }));
+        }
+
+        // Coach Hint highlight for pawn move
+        if (hintAction && hintAction.type === 'move' && hintAction.r === r && hintAction.c === c) {
+          svg.appendChild(svgEl('rect', {
+            x: x + 2, y: y + 2, width: CELL - 4, height: CELL - 4, rx: 6,
+            fill: 'none', stroke: '#38bdf8', 'stroke-width': 3, 'stroke-dasharray': '5 3',
+            class: 'hint-pulse', 'pointer-events': 'none'
+          }));
+        }
+      }
+    }
+
+    // Route Radar Shortest-Path Overlay
+    if (showRadar) {
+      for (const p of ['R', 'B']) {
+        const res = bfsShortestPath(state, p, true);
+        if (res.path && res.path.length > 1) {
+          const pts = res.path.map(pt => {
+            const { x, y } = cellXY(pt.r, pt.c);
+            return `${x + CELL / 2},${y + CELL / 2}`;
+          }).join(' ');
+          svg.appendChild(svgEl('polyline', {
+            points: pts,
+            fill: 'none',
+            stroke: p === 'R' ? 'var(--red-main)' : 'var(--blue-main)',
+            'stroke-width': 3,
+            'stroke-dasharray': '6 5',
+            'stroke-linecap': 'round',
+            opacity: 0.72,
+            'pointer-events': 'none'
+          }));
+        }
+      }
+    }
+
+    // Placed Barricades
+    for (const w of state.wallList) {
+      const box = wallRect(w.r, w.c, w.o);
+      const isLast = state.lastMove && state.lastMove.type === 'wall' && state.lastMove.r === w.r && state.lastMove.c === w.c && state.lastMove.o === w.o;
+      svg.appendChild(svgEl('rect', {
+        x: box.x, y: box.y, width: box.w, height: box.h, rx: 4,
+        fill: 'var(--wall-fill)',
+        stroke: isLast ? '#ffffff' : 'var(--wall-stroke)',
+        'stroke-width': isLast ? 2 : 1.2,
+        filter: 'url(#shadow-soft)',
+        'pointer-events': 'none'
+      }));
+    }
+
+    // Coach Hint highlight for wall
+    if (hintAction && hintAction.type === 'wall') {
+      const box = wallRect(hintAction.r, hintAction.c, hintAction.o);
+      svg.appendChild(svgEl('rect', {
+        x: box.x, y: box.y, width: box.w, height: box.h, rx: 4,
+        fill: '#38bdf8', opacity: 0.78, stroke: '#fff', 'stroke-width': 2,
+        class: 'hint-pulse', 'pointer-events': 'none'
+      }));
+    }
+
+    // Hover / Drag Wall Preview
+    if (hoverWall) {
+      const box = wallRect(hoverWall.r, hoverWall.c, hoverWall.o);
+      svg.appendChild(svgEl('rect', {
+        x: box.x, y: box.y, width: box.w, height: box.h, rx: 4,
+        fill: hoverWall.ok ? 'var(--accent-emerald)' : 'var(--accent-danger)',
+        opacity: 0.75,
+        stroke: '#ffffff',
+        'stroke-width': 1.5,
+        'pointer-events': 'none'
+      }));
+    }
+
+    // Pawns
+    for (const p of ['R', 'B']) {
+      const pos = state.pawns[p];
+      const { x, y } = cellXY(pos.r, pos.c);
+      const cx = x + CELL / 2, cy = y + CELL / 2;
+      const isActive = state.turn === p && !state.winner;
+      const isSelected = isActive && selectedPawn;
+
+      if (isSelected) {
+        svg.appendChild(svgEl('circle', {
+          cx, cy, r: 20, fill: 'none',
+          stroke: 'var(--accent-gold)', 'stroke-width': 3,
+          class: 'legal-ring', 'pointer-events': 'none'
+        }));
+      }
+
+      svg.appendChild(svgEl('circle', {
+        cx, cy, r: 15.5,
+        fill: p === 'R' ? 'url(#grad-red)' : 'url(#grad-blue)',
+        stroke: isActive ? '#ffffff' : 'rgba(255,255,255,0.35)',
+        'stroke-width': isActive ? 2.2 : 1.2,
+        filter: 'url(#shadow-soft)',
+        'pointer-events': 'none'
+      }));
+
+      // Specular inner crest
+      svg.appendChild(svgEl('circle', {
+        cx: cx - 4, cy: cy - 4, r: 4,
+        fill: '#ffffff', opacity: 0.35, 'pointer-events': 'none'
+      }));
+    }
+  }
+
+  /* =========================================================================
+     11. 3D ARENA VOLUMETRIC CANVAS RENDERER + EXACT INVERSE RAY-PLANE PICKING
+     ========================================================================= */
+  function project3D(wx, wy, wz, w, h) {
+    // Board centered at (0,0,0), spanning [-4.5, 4.5] in X and Z
+    const cy = Math.cos(cam3d.yaw), sy = Math.sin(cam3d.yaw);
+    const cp = Math.cos(cam3d.pitch), sp = Math.sin(cam3d.pitch);
+
+    const x1 = wx * cy - wz * sy;
+    const z1 = wx * sy + wz * cy;
+    const y2 = wy * cp - z1 * sp;
+    const z2 = wy * sp + z1 * cp;
+
+    const camDist = 14.5 / cam3d.zoom;
+    const fov = Math.min(w, h) * 1.18;
+    const denom = Math.max(2.5, camDist - z2);
+    const scale = fov / denom;
+    return {
+      x: w * 0.5 + x1 * scale,
+      y: h * 0.52 - y2 * scale,
+      scale,
+      depth: z2
+    };
+  }
+
+  function unproject3DToBoard(px, py, w, h) {
+    // Ray-plane intersection at y = 0 via iterative Newton/binary screen-space inverse (fast & exact)
+    let wx = 0, wz = 0;
+    for (let iter = 0; iter < 8; iter++) {
+      const p0 = project3D(wx, 0, wz, w, h);
+      const ex = px - p0.x;
+      const ey = py - p0.y;
+      if (Math.hypot(ex, ey) < 0.25) break;
+      const eps = 0.01;
+      const px1 = project3D(wx + eps, 0, wz, w, h);
+      const pz1 = project3D(wx, 0, wz + eps, w, h);
+      const dxdx = (px1.x - p0.x) / eps, dydx = (px1.y - p0.y) / eps;
+      const dxdz = (pz1.x - p0.x) / eps, dydz = (pz1.y - p0.y) / eps;
+      const det = dxdx * dydz - dydx * dxdz;
+      if (Math.abs(det) < 1e-6) break;
+      wx += (ex * dydz - ey * dxdz) / det;
+      wz += (dxdx * ey - dydx * ex) / det;
+    }
+    return { wx, wz };
+  }
+
+  function drawPoly3D(ctx, pts, fill, stroke = null, lw = 1) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function drawBox3D(ctx, x0, x1, y0, y1, z0, z1, w, h, topCol, sideColA, sideColB, strokeCol = null) {
+    const p = (x, y, z) => project3D(x, y, z, w, h);
+    const t1 = p(x0, y1, z0), t2 = p(x1, y1, z0), t3 = p(x1, y1, z1), t4 = p(x0, y1, z1);
+    const b1 = p(x0, y0, z0), b2 = p(x1, y0, z0), b3 = p(x1, y0, z1), b4 = p(x0, y0, z1);
+
+    // Front & side faces based on yaw
+    drawPoly3D(ctx, [b4, b3, t3, t4], sideColA, strokeCol, 0.8);
+    drawPoly3D(ctx, [b3, b2, t2, t3], sideColB, strokeCol, 0.8);
+    drawPoly3D(ctx, [b1, b4, t4, t1], sideColB, strokeCol, 0.8);
+    drawPoly3D(ctx, [t1, t2, t3, t4], topCol, strokeCol, 1);
+  }
+
+  function render3D() {
+    if (viewMode !== '3d') return;
+    const rect = boardFrame.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(200, Math.round(rect.width));
+    const h = Math.max(200, Math.round(rect.height));
+    if (canvas3d.width !== Math.round(w * dpr) || canvas3d.height !== Math.round(h * dpr)) {
+      canvas3d.width = Math.round(w * dpr);
+      canvas3d.height = Math.round(h * dpr);
+    }
+    const ctx = canvas3d.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cs = getComputedStyle(document.documentElement);
+    const colFrame = cs.getPropertyValue('--board-frame').trim() || '#271d17';
+    const colGutter = cs.getPropertyValue('--board-gutter').trim() || '#14100d';
+    const colTileA = cs.getPropertyValue('--tile-a').trim() || '#2c241e';
+    const colTileB = cs.getPropertyValue('--tile-b').trim() || '#332a23';
+    const colWall = cs.getPropertyValue('--wall-fill').trim() || '#d8a354';
+    const colWallStroke = cs.getPropertyValue('--wall-stroke').trim() || '#f8d89c';
+    const colRed = cs.getPropertyValue('--red-main').trim() || '#ef4444';
+    const colBlue = cs.getPropertyValue('--blue-main').trim() || '#3b82f6';
+    const colGold = cs.getPropertyValue('--accent-gold').trim() || '#e5b869';
+    const colEmerald = cs.getPropertyValue('--accent-emerald').trim() || '#2fd68c';
+    const colDanger = cs.getPropertyValue('--accent-danger').trim() || '#f45b69';
+
+    // Ambient background
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.35, 20, w * 0.5, h * 0.5, w * 0.7);
+    bgGrad.addColorStop(0, colFrame);
+    bgGrad.addColorStop(1, colGutter);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Extruded board plinth
+    drawBox3D(ctx, -4.85, 4.85, -0.55, 0, -4.85, 4.85, w, h, colGutter, colFrame, '#0c0a08', 'rgba(255,255,255,0.1)');
+
+    // Goal edge strips
+    drawBox3D(ctx, -4.4, 4.4, 0, 0.04, -4.75, -4.55, w, h, colRed, colRed, colRed);
+    drawBox3D(ctx, -4.4, 4.4, 0, 0.04, 4.55, 4.75, w, h, colBlue, colBlue, colBlue);
+
+    // 81 Tiles
+    const legalMoves = selectedPawn ? getLegalPawnMoves(state, state.turn) : [];
+    const legalMap = new Map(legalMoves.map(m => [`${m.r},${m.c}`, m]));
+
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const cx = c - 4;
+        const cz = r - 4;
+        const half = 0.41;
+        const pts = [
+          project3D(cx - half, 0.02, cz - half, w, h),
+          project3D(cx + half, 0.02, cz - half, w, h),
+          project3D(cx + half, 0.02, cz + half, w, h),
+          project3D(cx - half, 0.02, cz + half, w, h)
+        ];
+        drawPoly3D(ctx, pts, (r + c) % 2 === 0 ? colTileA : colTileB, 'rgba(255,255,255,0.08)', 1);
+
+        const lm = legalMap.get(`${r},${c}`);
+        if (lm) {
+          const ctr = project3D(cx, 0.05, cz, w, h);
+          ctx.beginPath();
+          ctx.arc(ctr.x, ctr.y, Math.max(5, ctr.scale * 0.22), 0, Math.PI * 2);
+          ctx.fillStyle = lm.kind === 'step' ? colEmerald : '#fbbf24';
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    // Route Radar in 3D
+    if (showRadar) {
+      for (const p of ['R', 'B']) {
+        const res = bfsShortestPath(state, p, true);
+        if (res.path && res.path.length > 1) {
+          ctx.beginPath();
+          res.path.forEach((pt, idx) => {
+            const sp = project3D(pt.c - 4, 0.1, pt.r - 4, w, h);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
+          });
+          ctx.strokeStyle = p === 'R' ? colRed : colBlue;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+    }
+
+    // Depth-sorted drawable 3D objects (walls + pawns + preview)
+    const items = [];
+    for (const wl of state.wallList) {
+      const cx = wl.c - 3.5;
+      const cz = wl.r - 3.5;
+      items.push({ kind: 'wall', wl, depth: project3D(cx, 0.25, cz, w, h).depth });
+    }
+    if (hoverWall) {
+      items.push({ kind: 'preview', wl: hoverWall, depth: project3D(hoverWall.c - 3.5, 0.25, hoverWall.r - 3.5, w, h).depth });
+    }
+    for (const p of ['R', 'B']) {
+      const pos = state.pawns[p];
+      items.push({ kind: 'pawn', p, pos, depth: project3D(pos.c - 4, 0.35, pos.r - 4, w, h).depth });
+    }
+    items.sort((a, b) => a.depth - b.depth);
+
+    for (const it of items) {
+      if (it.kind === 'wall' || it.kind === 'preview') {
+        const wl = it.wl;
+        const cx = wl.c - 3.5;
+        const cz = wl.r - 3.5;
+        const halfLen = 0.9;
+        const halfThick = 0.085;
+        const topC = it.kind === 'preview' ? (wl.ok ? colEmerald : colDanger) : colWall;
+        const sideC = it.kind === 'preview' ? topC : '#7a541d';
+        ctx.globalAlpha = it.kind === 'preview' ? 0.72 : 1;
+        if (wl.o === 'H') {
+          drawBox3D(ctx, cx - halfLen, cx + halfLen, 0.02, 0.52, cz - halfThick, cz + halfThick, w, h, topC, sideC, sideC, colWallStroke);
+        } else {
+          drawBox3D(ctx, cx - halfThick, cx + halfThick, 0.02, 0.52, cz - halfLen, cz + halfLen, w, h, topC, sideC, sideC, colWallStroke);
+        }
+        ctx.globalAlpha = 1;
+      } else if (it.kind === 'pawn') {
+        const cx = it.pos.c - 4, cz = it.pos.r - 4;
+        const base = project3D(cx, 0.05, cz, w, h);
+        const top = project3D(cx, 0.72, cz, w, h);
+        const rBase = Math.max(8, base.scale * 0.32);
+        const rHead = Math.max(6, top.scale * 0.22);
+        const mainC = it.p === 'R' ? colRed : colBlue;
+
+        // Ground shadow
+        ctx.beginPath();
+        ctx.ellipse(base.x + 3, base.y + 3, rBase * 1.05, rBase * 0.62, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.fill();
+
+        // Selection halo
+        if (state.turn === it.p && selectedPawn && !state.winner) {
+          ctx.beginPath();
+          ctx.ellipse(base.x, base.y, rBase * 1.4, rBase * 0.85, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = colGold;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        // Sculpted body
+        ctx.beginPath();
+        ctx.moveTo(base.x - rBase, base.y);
+        ctx.quadraticCurveTo(base.x - rHead * 0.7, (base.y + top.y) * 0.5, top.x - rHead * 0.7, top.y);
+        ctx.lineTo(top.x + rHead * 0.7, top.y);
+        ctx.quadraticCurveTo(base.x + rHead * 0.7, (base.y + top.y) * 0.5, base.x + rBase, base.y);
+        ctx.closePath();
+        ctx.fillStyle = mainC;
+        ctx.fill();
+
+        // Pawn spherical head
+        const g = ctx.createRadialGradient(top.x - rHead * 0.3, top.y - rHead * 0.3, 1, top.x, top.y, rHead);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.35, mainC);
+        g.addColorStop(1, '#111827');
+        ctx.beginPath();
+        ctx.arc(top.x, top.y, rHead, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+      }
+    }
+  }
+
+  /* =========================================================================
+     12. UNIFIED UI & HUD RENDERING
+     ========================================================================= */
+  function renderAll() {
+    if (viewMode === '2d') render2D();
+    else render3D();
+    updateHUD();
+  }
+
+  function updateHUD() {
+    const rDist = bfsShortestPath(state, 'R', false).dist;
+    const bDist = bfsShortestPath(state, 'B', false).dist;
+
+    $('walls-red').textContent = state.wallsLeft.R;
+    $('walls-blue').textContent = state.wallsLeft.B;
+    $('dist-red').textContent = rDist;
+    $('dist-blue').textContent = bDist;
+
+    $('name-red').textContent = gameMode === 'local' ? 'Player 1 (Red)' : 'You (Red)';
+    $('name-blue').textContent = gameMode === 'local' ? 'Player 2 (Blue)' :
+      (aiDifficulty === 'grandmaster' ? '👑 GM AirBot' : `AirBot (${aiDifficulty[0].toUpperCase() + aiDifficulty.slice(1)})`);
+
+    $('pill-red').className = 'player-pill' + (state.turn === 'R' && !state.winner ? ' active-red' : '');
+    $('pill-blue').className = 'player-pill right' + (state.turn === 'B' && !state.winner ? ' active-blue' : '');
+
+    $('mode-indicator').textContent = gameMode === 'ai' ? 'VS AIRBOT' : gameMode === 'local' ? 'LOCAL 2P' : `PUZZLE ${activePuzzleIdx + 1}/8`;
+    const tv = $('turn-val');
+    if (state.winner) {
+      tv.textContent = state.winner === 'R' ? 'Red Wins!' : 'Blue Wins!';
+      tv.style.color = state.winner === 'R' ? 'var(--red-main)' : 'var(--blue-main)';
+    } else if (aiThinking) {
+      tv.textContent = 'Thinking...';
+      tv.style.color = 'var(--blue-main)';
+    } else {
+      tv.textContent = state.turn === 'R' ? "Red's Turn" : "Blue's Turn";
+      tv.style.color = state.turn === 'R' ? 'var(--red-main)' : 'var(--blue-main)';
+    }
+
+    // Live Advantage Bar (positive favors Red)
+    const rawAdv = (bDist - rDist) + (state.wallsLeft.R - state.wallsLeft.B) * 0.25 + (state.turn === 'R' ? 0.2 : -0.2);
+    const pct = Math.max(8, Math.min(92, 50 + rawAdv * 6.5));
+    $('eval-fill').style.width = `${pct}%`;
+    if (Math.abs(rawAdv) < 0.35) {
+      $('eval-score').textContent = 'EVEN 0.0';
+    } else if (rawAdv > 0) {
+      $('eval-score').textContent = `RED +${rawAdv.toFixed(1)}`;
+    } else {
+      $('eval-score').textContent = `BLUE +${Math.abs(rawAdv).toFixed(1)}`;
+    }
+
+    // Below-board Barricade Arsenal Dock
+    const activePlayer = (gameMode === 'local') ? state.turn : 'R';
+    const supply = state.wallsLeft[activePlayer];
+    $('arsenal-owner').textContent = activePlayer === 'R' ? '(Red)' : '(Blue)';
+    $('arsenal-owner').style.color = activePlayer === 'R' ? 'var(--red-main)' : 'var(--blue-main)';
+    $('arsenal-count').textContent = `${supply}/10`;
+
+    const pipsEl = $('arsenal-pips');
+    pipsEl.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('div');
+      d.className = 'pip' + (i >= supply ? ' spent' : '');
+      pipsEl.appendChild(d);
+    }
+
+    const canPlaceWall = !state.winner && !aiThinking && supply > 0 && (gameMode === 'local' || state.turn === 'R');
+    $('btn-wall-h').disabled = !canPlaceWall;
+    $('btn-wall-v').disabled = !canPlaceWall;
+    $('btn-wall-h').classList.toggle('armed', armedWall === 'H');
+    $('btn-wall-v').classList.toggle('armed', armedWall === 'V');
+    $('btn-move-mode').classList.toggle('active', !armedWall);
+
+    $('arsenal-hint').textContent = armedWall
+      ? `Armed ${armedWall === 'H' ? 'Horizontal' : 'Vertical'} barricade — tap between squares on the board to place.`
+      : (supply === 0 ? 'No barricades left — tap your pawn to move!' : 'Tap a barricade then tap between squares — or drag straight onto the board.');
+
+    // Rank & Streak
+    $('rank-label').textContent = `${getRankTitle(profile.elo)} · ${profile.elo}`;
+    $('streak-badge').textContent = `🔥 Streak: ${profile.streak}`;
+    $('turn-counter').textContent = `Turn ${Math.floor(state.moveCount / 2) + 1}`;
+
+    // Move History
+    const hl = $('history-list');
+    if (state.history.length === 0) {
+      hl.innerHTML = '<div style="color:var(--text-muted);font-family:var(--font-sans);font-size:12px;">No moves yet. Red races to Row 1 (top), Blue races to Row 9 (bottom).</div>';
+    } else {
+      hl.innerHTML = '';
+      for (let i = 0; i < state.history.length; i += 2) {
+        const m1 = state.history[i];
+        const m2 = state.history[i + 1];
+        const row = document.createElement('div');
+        row.className = 'hist-row';
+        row.innerHTML = `<span class="hist-num">${(i / 2) + 1}.</span><span class="hist-r">${m1 ? m1.notation : ''}</span><span class="hist-b">${m2 ? m2.notation : ''}</span>`;
+        hl.appendChild(row);
+      }
+      hl.scrollTop = hl.scrollHeight;
+    }
+  }
+
+  /* =========================================================================
+     13. GAMEPLAY EXECUTION, PUZZLE EVALUATION & AIRBOT TURN ORCHESTRATION
+     ========================================================================= */
+  function commitAction(action) {
+    if (state.winner) return false;
+    undoStack.push(cloneState(state));
+    hintAction = null;
+    selectedPawn = false;
+    armedWall = null;
+    hoverWall = null;
+
+    let res;
+    if (action.type === 'move') {
+      res = applyPawnMove(state, action.r, action.c);
+      if (!res.ok) {
+        undoStack.pop();
+        Sound.error();
+        showBoardToast(res.reason, true);
+        return false;
+      }
+      const mv = res.move;
+      const xN = (mv.to.c + 0.5) / 9;
+      const yN = (mv.to.r + 0.5) / 9;
+      if (mv.kind === 'jump') {
+        Sound.jump();
+        showCallout('🦘 LEAPFROG JUMP!');
+        setBanter('jump');
+        spawnParticles(xN, yN, '#fbbf24', 18, 5);
+      } else if (mv.kind === 'diag') {
+        Sound.jump();
+        showCallout('↗ DIAGONAL ESCAPE!');
+        setBanter('diag');
+        spawnParticles(xN, yN, '#38bdf8', 18, 5);
+      } else {
+        Sound.move();
+      }
+    } else {
+      res = applyWallPlacement(state, action.r, action.c, action.o);
+      if (!res.ok) {
+        undoStack.pop();
+        Sound.error();
+        showBoardToast(res.reason, true);
+        return false;
+      }
+      Sound.wall();
+      triggerBoardShake();
+      const mv = res.move;
+      spawnParticles((mv.c + 1) / 9, (mv.r + 1) / 9, '#e5b869', 14, 4);
+      if (mv.trapDelta >= 3) {
+        Sound.trap();
+        showCallout(`⚡ +${mv.trapDelta} STEP TRAP!`);
+        setBanter(mv.player === 'R' ? 'playerTrap' : 'aiTrap');
+      }
+    }
+
+    // Check Puzzle Special Goal (trap3)
+    if (gameMode === 'puzzle') {
+      const pz = PUZZLES[activePuzzleIdx];
+      if (pz.goalType === 'trap3' && res.move.type === 'wall' && res.move.player === 'R') {
+        if (res.move.trapDelta >= 3) {
+          state.winner = 'R';
+          state.winReason = 'puzzle_trap';
+        } else {
+          showBoardToast(`Only +${res.move.trapDelta} steps! Need +3 or more — try Retry.`, true);
+        }
+      }
+    }
+
+    // Final sprint callout
+    if (!state.winner) {
+      const rD = bfsShortestPath(state, 'R', false).dist;
+      const bD = bfsShortestPath(state, 'B', false).dist;
+      if (rD <= 2 || bD <= 2) setBanter('close');
+    }
+
+    renderAll();
+
+    if (state.winner) {
+      handleGameOver();
+      return true;
+    }
+
+    startTurnClock();
+
+    // Trigger AirBot if needed
+    if ((gameMode === 'ai' || (gameMode === 'puzzle' && PUZZLES[activePuzzleIdx].aiDiff)) && state.turn === 'B') {
+      scheduleAirBotTurn();
+    }
+    return true;
+  }
+
+  function scheduleAirBotTurn() {
+    aiThinking = true;
+    const token = ++aiGenToken;
+    setBanter('thinking');
+    updateHUD();
+
+    const diff = gameMode === 'puzzle' ? (PUZZLES[activePuzzleIdx].aiDiff || 'tactical') : aiDifficulty;
+    const delay = diff === 'grandmaster' ? 280 : 340;
+
+    setTimeout(() => {
+      if (token !== aiGenToken || state.winner || state.turn !== 'B') return;
+      const act = chooseAirBotAction(state, diff);
+      aiThinking = false;
+      if (token !== aiGenToken) return;
+      commitAction(act);
+    }, delay);
+  }
+
+  function handleGameOver() {
+    stopClock();
+    aiGenToken++;
+    aiThinking = false;
+    Sound.win();
+    spawnVictoryConfetti();
+
+    const redWon = state.winner === 'R';
+    $('vic-icon').textContent = redWon ? '🏆' : '🤖';
+
+    if (gameMode === 'puzzle') {
+      const pz = PUZZLES[activePuzzleIdx];
+      if (redWon) {
+        if (!profile.solvedPuzzles.includes(pz.id)) {
+          profile.solvedPuzzles.push(pz.id);
+          saveProfile();
+        }
+        $('vic-title').textContent = 'Puzzle Solved!';
+        $('vic-sub').textContent = `${pz.title} mastered in ${Math.ceil(state.moveCount / 2)} move(s).`;
+        $('vic-elo').textContent = `🧩 ${profile.solvedPuzzles.length}/${PUZZLES.length} Puzzles Completed`;
+        $('btn-vic-rematch').textContent = activePuzzleIdx < PUZZLES.length - 1 ? '➡ Next Puzzle' : '✨ Replay Puzzle';
+      } else {
+        $('vic-title').textContent = 'Puzzle Failed';
+        $('vic-sub').textContent = 'Blue escaped! Retry and find the sharper line.';
+        $('vic-elo').textContent = `🧩 ${pz.title}`;
+        $('btn-vic-rematch').textContent = '↺ Retry Puzzle';
+      }
+    } else if (gameMode === 'ai') {
+      const delta = updateElo(redWon, aiDifficulty);
+      const sign = delta >= 0 ? '+' : '';
+      $('vic-title').textContent = redWon ? 'Victory! You Beat AirBot' : 'AirBot Wins';
+      $('vic-sub').textContent = state.winReason === 'timeout'
+        ? (redWon ? 'AirBot ran out of time!' : 'Your turn clock expired.')
+        : (redWon ? 'You reached the opposite edge first.' : 'AirBot outmaneuvered you to the bottom edge.');
+      $('vic-elo').textContent = `🏆 ${getRankTitle(profile.elo)} · ${profile.elo} (${sign}${delta} ELO)`;
+      $('btn-vic-rematch').textContent = '✨ Play Again';
+    } else {
+      $('vic-title').textContent = redWon ? 'Red Wins!' : 'Blue Wins!';
+      $('vic-sub').textContent = state.winReason === 'timeout'
+        ? 'Victory on time!'
+        : `${redWon ? 'Red' : 'Blue'} reached the opposite edge first.`;
+      $('vic-elo').textContent = '👥 Local 2-Player Match';
+      $('btn-vic-rematch').textContent = '✨ Rematch';
+    }
+
+    const usedWalls = (10 - state.wallsLeft.R) + (10 - state.wallsLeft.B);
+    $('vic-moves').textContent = state.moveCount;
+    $('vic-walls').textContent = Math.max(0, usedWalls);
+    $('vic-streak').textContent = profile.streak;
+
+    updateHUD();
+    openModal('modal-victory');
+  }
+
+  /* =========================================================================
+     14. BOARD POINTER INTERACTION (2D + 3D, TAP & DRAG-AND-DROP WITH -34PX OFFSET)
+     ========================================================================= */
+  function clientToSvgPoint(clientX, clientY) {
+    const rect = svg.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * 540,
+      y: ((clientY - rect.top) / rect.height) * 540
+    };
+  }
+
+  function pointToAnchor2D(sx, sy, orient) {
+    // Anchor (r,c) center is at PAD + (c+1)*STEP - GAP/2, PAD + (r+1)*STEP - GAP/2
+    let bestR = 0, bestC = 0, bestDist = Infinity;
+    for (let r = 0; r < WALL_GRID; r++) {
+      for (let c = 0; c < WALL_GRID; c++) {
+        const ax = PAD + (c + 1) * STEP - GAP / 2;
+        const ay = PAD + (r + 1) * STEP - GAP / 2;
+        const d = Math.hypot(sx - ax, sy - ay);
+        if (d < bestDist) { bestDist = d; bestR = r; bestC = c; }
+      }
+    }
+    if (bestDist > 52) return null;
+    const chk = validateWallPlacement(state, bestR, bestC, orient, state.turn);
+    return { r: bestR, c: bestC, o: orient, ok: chk.ok, reason: chk.reason };
+  }
+
+  function pointToCell2D(sx, sy) {
+    const c = Math.floor((sx - PAD) / STEP);
+    const r = Math.floor((sy - PAD) / STEP);
+    if (!inBounds(r, c)) return null;
+    const { x, y } = cellXY(r, c);
+    if (sx >= x - 4 && sx <= x + CELL + 4 && sy >= y - 4 && sy <= y + CELL + 4) {
+      return { r, c };
+    }
+    return null;
+  }
+
+  function pointToBoard3D(clientX, clientY) {
+    const rect = canvas3d.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    return unproject3DToBoard(px, py, rect.width, rect.height);
+  }
+
+  function pointToAnchor3D(clientX, clientY, orient) {
+    const { wx, wz } = pointToBoard3D(clientX, clientY);
+    const c = Math.round(wx + 3.5);
+    const r = Math.round(wz + 3.5);
+    if (r < 0 || r >= WALL_GRID || c < 0 || c >= WALL_GRID) return null;
+    if (Math.hypot(wx - (c - 3.5), wz - (r - 3.5)) > 0.9) return null;
+    const chk = validateWallPlacement(state, r, c, orient, state.turn);
+    return { r, c, o: orient, ok: chk.ok, reason: chk.reason };
+  }
+
+  function pointToCell3D(clientX, clientY) {
+    const { wx, wz } = pointToBoard3D(clientX, clientY);
+    const c = Math.round(wx + 4);
+    const r = Math.round(wz + 4);
+    if (!inBounds(r, c)) return null;
+    if (Math.abs(wx - (c - 4)) > 0.55 || Math.abs(wz - (r - 4)) > 0.55) return null;
+    return { r, c };
+  }
+
+  function handleBoardClick(clientX, clientY) {
+    if (state.winner || aiThinking) return;
+    if (gameMode === 'ai' && state.turn !== 'R') return;
+
+    // 1. If a barricade orientation is armed, attempt placement at nearest intersection
+    if (armedWall) {
+      const anchor = viewMode === '2d'
+        ? (() => { const pt = clientToSvgPoint(clientX, clientY); return pointToAnchor2D(pt.x, pt.y, armedWall); })()
+        : pointToAnchor3D(clientX, clientY, armedWall);
+      if (anchor) {
+        if (anchor.ok) commitAction({ type: 'wall', r: anchor.r, c: anchor.c, o: anchor.o });
+        else {
+          Sound.error();
+          showBoardToast(anchor.reason, true);
+        }
+      }
+      return;
+    }
+
+    // 2. Pawn selection & instant move (zero confirmation dialogs!)
+    const cell = viewMode === '2d'
+      ? (() => { const pt = clientToSvgPoint(clientX, clientY); return pointToCell2D(pt.x, pt.y); })()
+      : pointToCell3D(clientX, clientY);
+    if (!cell) return;
+
+    const myPawn = state.pawns[state.turn];
+    if (cell.r === myPawn.r && cell.c === myPawn.c) {
+      selectedPawn = !selectedPawn;
+      renderAll();
+      return;
+    }
+
+    if (selectedPawn) {
+      const legal = getLegalPawnMoves(state, state.turn);
+      const match = legal.find(m => m.r === cell.r && m.c === cell.c);
+      if (match) {
+        commitAction({ type: 'move', r: cell.r, c: cell.c });
+      } else {
+        Sound.error();
+        showBoardToast('Select a highlighted legal square', true);
+      }
+    } else {
+      // Convenience: if user taps a legal square directly without first tapping pawn, auto-select & move!
+      const legal = getLegalPawnMoves(state, state.turn);
+      const match = legal.find(m => m.r === cell.r && m.c === cell.c);
+      if (match) {
+        commitAction({ type: 'move', r: cell.r, c: cell.c });
+      } else {
+        selectedPawn = true;
+        renderAll();
+      }
+    }
+  }
+
+  // 2D SVG pointer events
+  svg.addEventListener('pointermove', e => {
+    if (!armedWall || state.winner || aiThinking) return;
+    const pt = clientToSvgPoint(e.clientX, e.clientY);
+    hoverWall = pointToAnchor2D(pt.x, pt.y, armedWall);
+    render2D();
+  });
+  svg.addEventListener('pointerleave', () => {
+    if (hoverWall) { hoverWall = null; render2D(); }
+  });
+  svg.addEventListener('click', e => handleBoardClick(e.clientX, e.clientY));
+
+  // 3D Canvas pointer events (orbit drag vs tap click)
+  let c3DownPos = null;
+  canvas3d.addEventListener('pointerdown', e => {
+    c3DownPos = { x: e.clientX, y: e.clientY };
+    cam3d.dragging = true;
+    cam3d.lastX = e.clientX;
+    cam3d.lastY = e.clientY;
+    canvas3d.setPointerCapture(e.pointerId);
+  });
+  canvas3d.addEventListener('pointermove', e => {
+    if (cam3d.dragging && !armedWall) {
+      const dx = e.clientX - cam3d.lastX;
+      const dy = e.clientY - cam3d.lastY;
+      if (Math.hypot(e.clientX - c3DownPos.x, e.clientY - c3DownPos.y) > 6) {
+        cam3d.yaw = Math.max(-0.95, Math.min(0.95, cam3d.yaw + dx * 0.007));
+        cam3d.pitch = Math.max(0.45, Math.min(1.22, cam3d.pitch + dy * 0.007));
+        render3D();
+      }
+      cam3d.lastX = e.clientX;
+      cam3d.lastY = e.clientY;
+    } else if (armedWall) {
+      hoverWall = pointToAnchor3D(e.clientX, e.clientY, armedWall);
+      render3D();
+    }
+  });
+  canvas3d.addEventListener('pointerup', e => {
+    const moved = c3DownPos ? Math.hypot(e.clientX - c3DownPos.x, e.clientY - c3DownPos.y) : 99;
+    cam3d.dragging = false;
+    c3DownPos = null;
+    if (moved <= 8) handleBoardClick(e.clientX, e.clientY);
+  });
+
+  // Barricade Arsenal: Both Tap-to-Arm AND Drag-and-Drop with -34px mobile upward touch offset
+  let dragState = null;
+  function setupBarricadeButton(btn, orient) {
+    btn.addEventListener('pointerdown', e => {
+      if (btn.disabled) return;
+      e.preventDefault();
+      btn.setPointerCapture(e.pointerId);
+      dragState = {
+        orient,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        isDragging: false,
+        isTouch: e.pointerType === 'touch'
+      };
+    });
+
+    btn.addEventListener('pointermove', e => {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+      const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+      if (!dragState.isDragging && dist > 10) {
+        dragState.isDragging = true;
+        selectedPawn = false;
+        armedWall = orient;
+        dragGhost.style.display = 'block';
+      }
+      if (dragState.isDragging) {
+        const yOffset = dragState.isTouch ? -34 : 0;
+        const tx = e.clientX;
+        const ty = e.clientY + yOffset;
+        dragGhost.style.left = `${tx}px`;
+        dragGhost.style.top = `${ty - 24}px`;
+
+        const rect = boardFrame.getBoundingClientRect();
+        const overBoard = tx >= rect.left && tx <= rect.right && ty >= rect.top && ty <= rect.bottom;
+        if (overBoard) {
+          hoverWall = viewMode === '2d'
+            ? (() => { const pt = clientToSvgPoint(tx, ty); return pointToAnchor2D(pt.x, pt.y, orient); })()
+            : pointToAnchor3D(tx, ty, orient);
+          if (hoverWall) {
+            dragGhost.className = hoverWall.ok ? 'valid' : 'invalid';
+            dragGhost.textContent = hoverWall.ok ? `${orient === 'H' ? '━' : '┃'} Release to Place` : `✕ ${hoverWall.reason}`;
+          }
+        } else {
+          hoverWall = null;
+          dragGhost.className = '';
+          dragGhost.textContent = `${orient === 'H' ? '━ Horizontal' : '┃ Vertical'} Barricade`;
+        }
+        renderAll();
+      }
+    });
+
+    const endDrag = e => {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+      const wasDragging = dragState.isDragging;
+      const ori = dragState.orient;
+      dragState = null;
+      dragGhost.style.display = 'none';
+
+      if (wasDragging) {
+        if (hoverWall && hoverWall.ok) {
+          commitAction({ type: 'wall', r: hoverWall.r, c: hoverWall.c, o: ori });
+        } else {
+          if (hoverWall && !hoverWall.ok) {
+            Sound.error();
+            showBoardToast(hoverWall.reason, true);
+          }
+          hoverWall = null;
+          armedWall = null;
+          renderAll();
+        }
+      } else {
+        // Simple tap: toggle armed state
+        selectedPawn = false;
+        armedWall = armedWall === ori ? null : ori;
+        hoverWall = null;
+        renderAll();
+      }
+    };
+    btn.addEventListener('pointerup', endDrag);
+    btn.addEventListener('pointercancel', endDrag);
+  }
+  setupBarricadeButton($('btn-wall-h'), 'H');
+  setupBarricadeButton($('btn-wall-v'), 'V');
+
+  $('btn-move-mode').addEventListener('click', () => {
+    armedWall = null;
+    hoverWall = null;
+    selectedPawn = true;
+    renderAll();
+  });
+
+  // Coach Hint Button
+  $('btn-hint').addEventListener('click', () => {
+    if (state.winner || aiThinking) return;
+    if (gameMode === 'ai' && state.turn !== 'R') return;
+    const best = chooseAirBotAction(state, 'expert');
+    hintAction = best;
+    if (best.type === 'move') {
+      selectedPawn = true;
+      armedWall = null;
+      showBoardToast(`💡 Coach: Move pawn to ${COLS[best.c]}${9 - best.r}`);
+    } else {
+      selectedPawn = false;
+      armedWall = best.o;
+      showBoardToast(`💡 Coach: Place ${best.o === 'H' ? 'Horizontal' : 'Vertical'} barricade at ${COLS[best.c]}${8 - best.r}`);
+    }
+    renderAll();
+  });
+
+  /* =========================================================================
+     15. CONTROLS, MODES, MODALS & PUZZLE FLOW
+     ========================================================================= */
+  function startNewMatch() {
+    aiGenToken++;
+    aiThinking = false;
+    stopClock();
+    undoStack = [];
+    selectedPawn = false;
+    armedWall = null;
+    hoverWall = null;
+    hintAction = null;
+
+    if (gameMode === 'puzzle') {
+      const pz = PUZZLES[activePuzzleIdx];
+      state = buildPuzzleState(pz);
+      $('puzzle-banner').classList.add('visible');
+      $('puzzle-title').textContent = pz.title;
+      $('puzzle-desc').textContent = pz.desc;
+      setBanter(null, `🧩 ${pz.title}: ${pz.desc}`);
+    } else {
+      state = createInitialState();
+      $('puzzle-banner').classList.remove('visible');
+      setBanter('start');
+    }
+    startTurnClock();
+    renderAll();
+  }
+
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+  });
+
+  // Mode selector
+  $('mode-group').addEventListener('click', e => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    gameMode = btn.getAttribute('data-mode');
+    $('mode-group').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    $('ai-diff-section').style.display = gameMode === 'ai' ? 'block' : 'none';
+    if (gameMode === 'puzzle') renderPuzzleModal();
+    startNewMatch();
+  });
+
+  // AI Difficulty selector
+  $('diff-group').addEventListener('click', e => {
+    const btn = e.target.closest('[data-diff]');
+    if (!btn) return;
+    aiDifficulty = btn.getAttribute('data-diff');
+    $('diff-group').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    $('ai-elo-hint').textContent = `~${getAiRating(aiDifficulty)} ELO`;
+    updateHUD();
+  });
+
+  // Turn Clock selector
+  $('clock-group').addEventListener('click', e => {
+    const btn = e.target.closest('[data-clock]');
+    if (!btn) return;
+    clockLimit = Number(btn.getAttribute('data-clock'));
+    $('clock-group').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    $('clock-mode-label').textContent = clockLimit === 0 ? 'Untimed' : `${clockLimit}s / Turn`;
+    startTurnClock();
+  });
+
+  // Finish selector
+  $('finish-group').addEventListener('click', e => {
+    const btn = e.target.closest('[data-finish]');
+    if (!btn) return;
+    document.documentElement.setAttribute('data-finish', btn.getAttribute('data-finish'));
+    $('finish-group').querySelectorAll('.finish-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderAll();
+  });
+
+  $('btn-new').addEventListener('click', startNewMatch);
+  $('btn-puzzle-reset').addEventListener('click', startNewMatch);
+  $('btn-puzzle-list').addEventListener('click', () => { renderPuzzleModal(); openModal('modal-puzzles'); });
+
+  $('btn-undo').addEventListener('click', () => {
+    if (undoStack.length === 0) { showBoardToast('Nothing to undo'); return; }
+    aiGenToken++;
+    aiThinking = false;
+    stopClock();
+    if (gameMode === 'ai' && state.turn === 'R' && undoStack.length >= 2) {
+      undoStack.pop();
+      state = undoStack.pop();
+    } else {
+      state = undoStack.pop();
+    }
+    selectedPawn = false;
+    armedWall = null;
+    hoverWall = null;
+    hintAction = null;
+    startTurnClock();
+    renderAll();
+  });
+
+  $('btn-radar').addEventListener('click', () => {
+    showRadar = !showRadar;
+    $('btn-radar').classList.toggle('active', showRadar);
+    renderAll();
+  });
+
+  $('btn-view').addEventListener('click', () => {
+    viewMode = viewMode === '2d' ? '3d' : '2d';
+    $('board-3d-wrap').classList.toggle('active', viewMode === '3d');
+    $('btn-view').classList.toggle('active', viewMode === '3d');
+    $('btn-view').textContent = viewMode === '3d' ? '📐 2D Board' : '🎲 3D Arena';
+    renderAll();
+  });
+
+  $('cam-left').addEventListener('click', () => { cam3d.yaw = Math.max(-0.95, cam3d.yaw - 0.2); render3D(); });
+  $('cam-right').addEventListener('click', () => { cam3d.yaw = Math.min(0.95, cam3d.yaw + 0.2); render3D(); });
+  $('cam-up').addEventListener('click', () => { cam3d.pitch = Math.max(0.45, cam3d.pitch - 0.12); render3D(); });
+  $('cam-down').addEventListener('click', () => { cam3d.pitch = Math.min(1.22, cam3d.pitch + 0.12); render3D(); });
+  $('cam-reset').addEventListener('click', () => { cam3d.yaw = 0; cam3d.pitch = 0.78; cam3d.zoom = 1; render3D(); });
+
+  $('btn-theme').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    $('btn-theme').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    renderAll();
+  });
+
+  $('btn-sound').addEventListener('click', () => {
+    const on = Sound.toggle();
+    $('btn-sound').textContent = on ? '🔊' : '🔇';
+  });
+
+  $('btn-rules').addEventListener('click', () => openModal('modal-rules'));
+
+  function openHub() {
+    $('hub-elo').textContent = profile.elo;
+    $('hub-wins').textContent = profile.wins;
+    $('hub-puzzles').textContent = `${profile.solvedPuzzles.length}/${PUZZLES.length}`;
+    openModal('modal-hub');
+  }
+  $('btn-hub').addEventListener('click', openHub);
+  $('btn-rank').addEventListener('click', openHub);
+
+  $('btn-vic-rematch').addEventListener('click', () => {
+    closeModal('modal-victory');
+    if (gameMode === 'puzzle' && state.winner === 'R' && activePuzzleIdx < PUZZLES.length - 1) {
+      activePuzzleIdx++;
+    }
+    startNewMatch();
+  });
+
+  function renderPuzzleModal() {
+    const grid = $('puzzle-grid');
+    grid.innerHTML = '';
+    PUZZLES.forEach((pz, idx) => {
+      const solved = profile.solvedPuzzles.includes(pz.id);
+      const btn = document.createElement('button');
+      btn.className = 'puzzle-item' + (solved ? ' solved' : '');
+      btn.innerHTML = `
+        <div class="puzzle-item-top">
+          <span>${pz.title}</span>
+          <span>${solved ? '✅' : `Par ${pz.par}`}</span>
+        </div>
+        <div class="puzzle-item-sub">${pz.desc}</div>
+      `;
+      btn.addEventListener('click', () => {
+        activePuzzleIdx = idx;
+        gameMode = 'puzzle';
+        $('mode-group').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'puzzle'));
+        $('ai-diff-section').style.display = 'none';
+        closeModal('modal-puzzles');
+        startNewMatch();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  /* =========================================================================
+     16. 24-TEST IN-APP VERIFICATION SUITE (TESTS A–X)
+     ========================================================================= */
+  function runVerificationSuite() {
+    const results = [];
+    const test = (id, name, fn) => {
+      try {
+        const ok = Boolean(fn());
+        results.push({ id, name, ok });
+      } catch (err) {
+        results.push({ id, name: `${name} (${err.message})`, ok: false });
+      }
+    };
+
+    test('A', 'Initial board 9x9, Red (8,4), Blue (0,4), 10 walls each, Red first', () => {
+      const s = createInitialState();
+      return s.pawns.R.r === 8 && s.pawns.R.c === 4 && s.pawns.B.r === 0 && s.pawns.B.c === 4 &&
+             s.wallsLeft.R === 10 && s.wallsLeft.B === 10 && s.turn === 'R';
+    });
+    test('B', 'Normal orthogonal moves from start (Up, Left, Right only)', () => {
+      const s = createInitialState();
+      const m = getLegalPawnMoves(s, 'R');
+      return m.length === 3 && m.some(x => x.r === 7 && x.c === 4) && m.some(x => x.r === 8 && x.c === 3) && m.some(x => x.r === 8 && x.c === 5);
+    });
+    test('C', 'Turn alternates immediately after valid move', () => {
+      const s = createInitialState();
+      return applyPawnMove(s, 7, 4).ok && s.turn === 'B';
+    });
+    test('D', 'Invalid pawn move rejected without consuming turn', () => {
+      const s = createInitialState();
+      return !applyPawnMove(s, 6, 4).ok && s.turn === 'R';
+    });
+    test('E', 'Immediate Red victory on any row 0 square', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 1, c: 2 };
+      applyPawnMove(s, 0, 2);
+      return s.winner === 'R' && getLegalPawnMoves(s, 'B').length === 0;
+    });
+    test('F', 'Immediate Blue victory on any row 8 square', () => {
+      const s = createInitialState();
+      s.turn = 'B';
+      s.pawns.B = { r: 7, c: 7 };
+      applyPawnMove(s, 8, 7);
+      return s.winner === 'B';
+    });
+    test('G', 'Horizontal barricade blocks vertical passage across 2 columns', () => {
+      const s = createInitialState();
+      applyWallPlacement(s, 7, 4, 'H');
+      return isEdgeBlocked(s, 8, 4, 7, 4) && isEdgeBlocked(s, 8, 5, 7, 5) && !isEdgeBlocked(s, 8, 3, 7, 3);
+    });
+    test('H', 'Vertical barricade blocks horizontal passage across 2 rows', () => {
+      const s = createInitialState();
+      applyWallPlacement(s, 4, 4, 'V');
+      return isEdgeBlocked(s, 4, 4, 4, 5) && isEdgeBlocked(s, 5, 4, 5, 5) && !isEdgeBlocked(s, 3, 4, 3, 5);
+    });
+    test('I', 'Straight jump over adjacent opponent allowed', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 5, c: 4 };
+      s.pawns.B = { r: 4, c: 4 };
+      const m = getLegalPawnMoves(s, 'R');
+      return m.some(x => x.r === 3 && x.c === 4 && x.kind === 'jump') && !m.some(x => x.kind === 'diag');
+    });
+    test('J', 'Jump blocked by barricade enables both diagonal escapes', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 5, c: 4 };
+      s.pawns.B = { r: 4, c: 4 };
+      s.hWalls[3][4] = true;
+      const m = getLegalPawnMoves(s, 'R');
+      return !m.some(x => x.r === 3 && x.c === 4) && m.some(x => x.r === 4 && x.c === 3 && x.kind === 'diag') && m.some(x => x.r === 4 && x.c === 5 && x.kind === 'diag');
+    });
+    test('K', 'Jump blocked by board edge enables diagonal escapes', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 1, c: 4 };
+      s.pawns.B = { r: 0, c: 4 };
+      const m = getLegalPawnMoves(s, 'R');
+      return m.some(x => x.r === 0 && x.c === 3 && x.kind === 'diag') && m.some(x => x.r === 0 && x.c === 5 && x.kind === 'diag');
+    });
+    test('L', 'Side barricade blocks only that specific diagonal destination', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 5, c: 4 };
+      s.pawns.B = { r: 4, c: 4 };
+      s.hWalls[3][4] = true;
+      s.vWalls[4][3] = true; // blocks (4,4) -> (4,3)
+      const m = getLegalPawnMoves(s, 'R');
+      return !m.some(x => x.r === 4 && x.c === 3) && m.some(x => x.r === 4 && x.c === 5 && x.kind === 'diag');
+    });
+    test('M', 'Cannot jump through a barricade between adjacent pawns', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 5, c: 4 };
+      s.pawns.B = { r: 4, c: 4 };
+      s.hWalls[4][4] = true;
+      const m = getLegalPawnMoves(s, 'R');
+      return !m.some(x => x.r === 3 && x.c === 4) && !m.some(x => x.kind === 'diag');
+    });
+    test('N', 'Reject overlapping horizontal barricades', () => {
+      const s = createInitialState();
+      applyWallPlacement(s, 3, 3, 'H');
+      return !validateWallPlacement(s, 3, 4, 'H', 'B').ok && !validateWallPlacement(s, 3, 2, 'H', 'B').ok;
+    });
+    test('O', 'Reject overlapping vertical barricades', () => {
+      const s = createInitialState();
+      applyWallPlacement(s, 3, 3, 'V');
+      return !validateWallPlacement(s, 4, 3, 'V', 'B').ok && !validateWallPlacement(s, 2, 3, 'V', 'B').ok;
+    });
+    test('P', 'Reject crossing horizontal and vertical barricades at same anchor', () => {
+      const s = createInitialState();
+      applyWallPlacement(s, 3, 4, 'H');
+      return !validateWallPlacement(s, 3, 4, 'V', 'B').ok;
+    });
+    test('Q', 'Allow non-overlapping barricades meeting at endpoints', () => {
+      const s = createInitialState();
+      applyWallPlacement(s, 3, 2, 'H');
+      return validateWallPlacement(s, 3, 4, 'H', 'B').ok;
+    });
+    test('R', 'Rule 12: Reject barricade completely sealing off opponent', () => {
+      const s = createInitialState();
+      s.pawns.B = { r: 0, c: 0 };
+      s.vWalls[0][0] = true;
+      return !validateWallPlacement(s, 0, 0, 'H', 'R').ok && !validateWallPlacement(s, 1, 0, 'H', 'R').ok;
+    });
+    test('S', 'Rule 12: Reject barricade completely sealing off own pawn', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 8, c: 0 };
+      s.vWalls[7][0] = true;
+      return !validateWallPlacement(s, 7, 0, 'H', 'R').ok;
+    });
+    test('T', 'Barricade supply decrements on valid placement and rejects at 0', () => {
+      const s = createInitialState();
+      s.wallsLeft.R = 1;
+      const first = applyWallPlacement(s, 4, 4, 'H').ok;
+      s.turn = 'R';
+      const second = validateWallPlacement(s, 2, 2, 'H', 'R').ok;
+      return first && s.wallsLeft.R === 0 && !second;
+    });
+    test('U', 'BFS pathfinding ignores opponent pawn blocking', () => {
+      const s = createInitialState();
+      s.pawns.R = { r: 8, c: 0 };
+      s.pawns.B = { r: 7, c: 0 };
+      s.vWalls[7][0] = true;
+      return bfsShortestPath(s, 'R', false).dist < Infinity;
+    });
+    test('V', 'Grandmaster AirBot returns legal action and takes immediate win', () => {
+      const s = createInitialState();
+      s.turn = 'B';
+      s.pawns.B = { r: 7, c: 4 };
+      const act = chooseAirBotAction(s, 'grandmaster');
+      return act.type === 'move' && act.r === 8;
+    });
+    test('W', 'All 8 Tactical Puzzles initialize with valid BFS paths for both players', () => {
+      return PUZZLES.every(pz => {
+        const s = buildPuzzleState(pz);
+        return bfsShortestPath(s, 'R', false).dist < Infinity && bfsShortestPath(s, 'B', false).dist < Infinity;
+      });
+    });
+    test('X', 'Mobile Barricade Arsenal dock is mounted directly below board frame', () => {
+      const frame = $('board-frame');
+      const dock = $('arsenal-dock');
+      return frame && dock && frame.nextElementSibling === dock;
+    });
+
+    const passed = results.filter(r => r.ok).length;
+    $('verify-summary').textContent = `Passed ${passed} / ${results.length} automated checks`;
+    $('verify-summary').style.color = passed === results.length ? 'var(--accent-emerald)' : 'var(--accent-danger)';
+    const list = $('verify-list');
+    list.innerHTML = '';
+    for (const r of results) {
+      const row = document.createElement('div');
+      row.className = 'test-row';
+      row.innerHTML = `<span><strong>${r.id}.</strong> ${r.name}</span><span class="${r.ok ? 'test-pass' : 'test-fail'}">${r.ok ? 'PASS' : 'FAIL'}</span>`;
+      list.appendChild(row);
+    }
+    return { passed, total: results.length, results };
+  }
+
+  $('btn-verify').addEventListener('click', () => {
+    runVerificationSuite();
+    openModal('modal-verify');
+  });
+
+  // Expose safe verification hook for automated QA
+  window.__BARRICADE_RACE__ = {
+    runTests: runVerificationSuite,
+    getState: () => state,
+    setView: v => { viewMode = v; $('board-3d-wrap').classList.toggle('active', v === '3d'); renderAll(); }
+  };
+
+  window.addEventListener('resize', () => {
+    if (viewMode === '3d') render3D();
+  });
+
+  // Boot
+  loadProfile();
+  startNewMatch();
+})();
+</script>
+</body>
+</html>

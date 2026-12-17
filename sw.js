@@ -1,4 +1,4 @@
-const CACHE_NAME = 'airgames-pwa-v2';
+const CACHE_NAME = 'airgames-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,16 @@ const ASSETS = [
   './cognitive.html',
   './play/bloxorz.html',
   './play/bloxorz-game.html',
+  './play/screw-master-3d.html',
+  './play/screw-master-3d-game.html',
+  './play/barricade-race.html',
+  './play/barricade-race-game.html',
+  './play/grandmaster-chess.html',
+  './play/grandmaster-chess-game.html',
+  './play/dont-press.html',
+  './play/dont-press-game.html',
+  './play/royal-carrom.html',
+  './play/royal-carrom-game.html',
   './src/core/audio.js',
   './src/core/adaptive.js',
   './src/core/fsrs.js',

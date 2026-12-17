@@ -1,10 +1,17 @@
 # AirGames — Play. Think. Master.
 
-AirGames is the main gaming portal. **AirBrain** is its cognitive arena (100 existing catalogue games), and **AirPuzzle** is its puzzle universe, featuring the supplied Bloxorz 33-stage + endless edition. AirStrategy and AirArcade are planned divisions, not playable releases.
+AirGames is the main gaming portal with 106 catalogue entries: 100 AirBrain cognitive games and six standalone titles across AirPuzzle, AirStrategy and AirArcade. Bloxorz Astral Ascent replaces the earlier edition.
 
 - Main portal: `index.html`
 - Cognitive arena: `cognitive.html` (supports `?category=working_memory` and `?game=13` links)
-- Bloxorz: `play/bloxorz.html` (original standalone source in `play/bloxorz-game.html`)
+- Standalone games:
+  - AirPuzzle: [Bloxorz · Astral Ascent](play/bloxorz.html)
+  - AirPuzzle: [Screw Master 3D](play/screw-master-3d.html)
+  - AirStrategy: [Barricade Race](play/barricade-race.html)
+  - AirStrategy: [Grandmaster Chess Studio](play/grandmaster-chess.html)
+  - AirArcade: [DON'T PRESS](play/dont-press.html)
+  - AirArcade: [Royal Carrom Pro](play/royal-carrom.html)
+- Game sources are preserved as `play/*-game.html`. Screw Master 3D and Royal Carrom Pro use external CDN assets and may require internet access.
 - Existing browser storage identifiers and Android app ID are retained to preserve compatibility.
 
 ## AirBrain — Complete Brain Training Platform

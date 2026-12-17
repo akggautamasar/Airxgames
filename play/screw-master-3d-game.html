@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Screw Master 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Fredoka & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            background: linear-gradient(180deg, #a393f0 0%, #8e7ce8 50%, #7c6be0 100%);
+        }
+        #bokeh-canvas, #canvas-container, #fx-canvas, #screw-badges-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        #bokeh-canvas { z-index: 0; pointer-events: none; }
+        #canvas-container { z-index: 1; }
+        #screw-badges-layer { z-index: 5; pointer-events: none; overflow: hidden; }
+        #fx-canvas { z-index: 30; pointer-events: none; }
+
+        .hud-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .interactive { pointer-events: auto; }
+
+        /* Fever Glow Overlay */
+        body.fever-active::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 8;
+            box-shadow: inset 0 0 60px rgba(251, 191, 36, 0.55);
+            animation: feverPulse 0.7s infinite alternate;
+        }
+        @keyframes feverPulse {
+            from { box-shadow: inset 0 0 40px rgba(251, 191, 36, 0.35); }
+            to { box-shadow: inset 0 0 80px rgba(244, 63, 94, 0.55); }
+        }
+
+        /* 3D Projected Obstacle Badges */
+        .screw-badge {
+            position: fixed;
+            transform: translate(-50%, -50%);
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+        }
+        .screw-badge.bomb {
+            background: linear-gradient(180deg, #ff4757, #b91c1c);
+            animation: pulseBomb 0.6s infinite alternate;
+        }
+        .screw-badge.ice { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+        .screw-badge.mystery { background: linear-gradient(180deg, #64748b, #334155); }
+        .screw-badge.rusted { background: linear-gradient(180deg, #d97706, #92400e); }
+        .screw-badge.key { background: linear-gradient(180deg, #facc15, #ca8a04); color: #422006; }
+        .screw-badge.lock { background: linear-gradient(180deg, #f59e0b, #b45309); }
+        .screw-badge.shutter-closed { background: linear-gradient(180deg, #475569, #1e293b); }
+        .screw-badge.shutter-open { background: linear-gradient(180deg, #10b981, #047857); }
+        @keyframes pulseBomb {
+            from { transform: translate(-50%, -50%) scale(1); }
+            to { transform: translate(-50%, -50%) scale(1.18); box-shadow: 0 0 12px 2px rgba(255,71,87,0.9); }
+        }
+
+        /* Bear-eared Toolbox styling */
+        .toolbox-card {
+            position: relative;
+            width: 78px;
+            height: 72px;
+            border-radius: 18px 18px 24px 24px;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2), inset 0 3px 0 rgba(255,255,255,0.45);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+        }
+        @media (min-width: 640px) {
+            .toolbox-card { width: 88px; height: 78px; }
+        }
+        .toolbox-card.snapping {
+            transform: scale(1.12) translateY(-10px);
+            opacity: 0;
+        }
+        .toolbox-ear {
+            position: absolute;
+            top: -8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            z-index: -1;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
+        }
+        .toolbox-ear.left { left: 4px; }
+        .toolbox-ear.right { right: 4px; }
+        .toolbox-handle {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 13px;
+            border: 5px solid currentColor;
+            border-bottom: none;
+            border-radius: 14px 14px 0 0;
+        }
+        .toolbox-lid {
+            position: absolute;
+            inset: 0;
+            border-radius: 18px 18px 24px 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.08) 100%);
+            z-index: 4;
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.2s ease-in;
+            pointer-events: none;
+        }
+        .toolbox-card.lid-closed .toolbox-lid { transform: scaleY(1); }
+        .toolbox-inner {
+            position: absolute;
+            inset: 8px 8px 9px 8px;
+            background: #f8fafc;
+            border-radius: 14px;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.16);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 3px;
+        }
+        .tb-hole {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #2b3145;
+            box-shadow: inset 0 3px 4px rgba(0,0,0,0.55);
+            position: relative;
+        }
+        .tb-hole.filled {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 -2px 3px rgba(0,0,0,0.25), inset 0 2px 3px rgba(255,255,255,0.5);
+            animation: landBounce 0.25s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .tb-hole.filled::after {
+            content: '+';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: rgba(0,0,0,0.45);
+            transform: rotate(45deg);
+            line-height: 1;
+        }
+        @keyframes landBounce {
+            0% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+
+        /* Buffer Holding Holes */
+        .buffer-hole {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            background: #23283a;
+            border: 3px solid rgba(255,255,255,0.72);
+            box-shadow: inset 0 4px 7px rgba(0,0,0,0.58), 0 3px 6px rgba(0,0,0,0.18);
+            position: relative;
+        }
+        .buffer-hole.danger {
+            border-color: #ff4757;
+            animation: pulseDanger 0.55s infinite alternate;
+        }
+        @keyframes pulseDanger {
+            from { transform: scale(1); box-shadow: inset 0 4px 7px rgba(0,0,0,0.55), 0 0 0 0 rgba(255,71,87,0.65); }
+            to { transform: scale(1.09); box-shadow: inset 0 4px 7px rgba(0,0,0,0.55), 0 0 14px 4px rgba(255,71,87,0.9); }
+        }
+        .buffer-screw {
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.4), inset 0 2px 3px rgba(255,255,255,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: landBounce 0.25s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .buffer-screw::after {
+            content: '+';
+            font-size: 16px;
+            font-weight: 900;
+            color: rgba(0,0,0,0.48);
+            transform: rotate(45deg);
+            line-height: 1;
+        }
+
+        /* Vertical Zoom Slider */
+        .zoom-slider-wrap {
+            position: fixed;
+            left: 10px;
+            bottom: 104px;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: auto;
+        }
+        input[type=range].vertical-zoom {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100px;
+            height: 10px;
+            background: rgba(55, 35, 115, 0.45);
+            border: 2px solid rgba(255,255,255,0.45);
+            border-radius: 999px;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            margin: 46px -38px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type=range].vertical-zoom::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #ffe066, #f59f00);
+            border: 3px solid #fff;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        /* Flying screw overlay element */
+        .flying-screw {
+            position: fixed;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            z-index: 40;
+            pointer-events: none;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .flying-screw::after {
+            content: '+';
+            font-size: 16px;
+            font-weight: 900;
+            color: rgba(0,0,0,0.5);
+            transform: rotate(45deg);
+            line-height: 1;
+        }
+
+        /* Glossy Toy Booster Buttons */
+        .booster-btn {
+            position: relative;
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fffdf5 0%, #ffefc2 100%);
+            border: 3.5px solid #fbbf24;
+            box-shadow: 0 5px 0 #d97706, 0 8px 16px rgba(0,0,0,0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .booster-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #d97706, 0 3px 6px rgba(0,0,0,0.22);
+        }
+        .booster-btn.active-mode {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 4px rgba(239,68,68,0.45), 0 5px 0 #b91c1c;
+            animation: bounceTiny 0.55s infinite alternate;
+        }
+        @keyframes bounceTiny {
+            from { transform: translateY(0); }
+            to { transform: translateY(-4px); }
+        }
+        .badge-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #4ade80, #16a34a);
+            border: 2px solid #fff;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: popIn 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+        @keyframes coinPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.28); }
+            100% { transform: scale(1); }
+        }
+        .coin-pop { animation: coinPop 0.35s ease; }
+
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+            25% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+        }
+        .combo-pop {
+            position: fixed;
+            z-index: 45;
+            pointer-events: none;
+            font-weight: 800;
+            text-shadow: 0 3px 0 rgba(0,0,0,0.3);
+            animation: floatUp 0.9s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Bokeh Background -->
+    <canvas id="bokeh-canvas"></canvas>
+    <!-- Three.js 3D Viewport -->
+    <div id="canvas-container"></div>
+    <!-- Projected 3D Obstacle Badges -->
+    <div id="screw-badges-layer"></div>
+    <!-- 2D Confetti & Beam FX Canvas -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Main HUD Overlay -->
+    <div class="hud-layer p-2 sm:p-3.5">
+
+        <!-- TOP SECTION -->
+        <div class="w-full max-w-md mx-auto flex flex-col gap-1.5">
+
+            <!-- Row 1: Pause + Sound + Difficulty | Level Tracker | Coins -->
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openPauseModal()" class="interactive w-9 h-9 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-white shadow-[0_3px_0_#b45309] flex items-center justify-center text-white text-sm active:translate-y-0.5 transition" title="Menu / Pause">
+                        <i class="fa-solid fa-pause"></i>
+                    </button>
+                    <button id="sound-btn" onclick="toggleMute()" class="interactive w-8 h-8 rounded-full bg-purple-950/45 border-2 border-white/40 text-white text-xs flex items-center justify-center active:scale-95 transition" title="Toggle Sound & Haptics">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <button id="diff-btn" onclick="cycleDifficulty()" class="interactive px-2 py-1 rounded-full border-2 border-white/70 text-[10px] font-extrabold tracking-wide shadow transition bg-emerald-500 text-white" title="Switch Difficulty">
+                        NORMAL
+                    </button>
+                </div>
+
+                <!-- 5-Stage Level Progress Tracker -->
+                <div class="flex flex-col items-center gap-0.5 flex-1 px-1">
+                    <div id="level-icons" class="flex items-center justify-center gap-1.5 sm:gap-2.5 text-sm leading-none"></div>
+                    <div id="level-dots" class="flex items-center justify-center w-full max-w-[165px]"></div>
+                </div>
+
+                <!-- Coin Counter -->
+                <div id="coin-pill" class="interactive flex items-center gap-1 bg-purple-950/50 backdrop-blur-md border-2 border-white/40 rounded-full px-2.5 py-1 text-white font-bold text-xs shadow shrink-0">
+                    <span class="w-4 h-4 rounded-full bg-amber-400 border border-white flex items-center justify-center text-[9px] text-amber-900 font-black">
+                        <i class="fa-solid fa-coins"></i>
+                    </span>
+                    <span id="coin-count">200</span>
+                </div>
+            </div>
+
+            <!-- Hard / Insane Stats Bar -->
+            <div id="hard-stats-bar" class="hidden items-center justify-center gap-3 text-[11px] font-bold text-white bg-rose-600/85 border-2 border-rose-200/80 rounded-full px-3 py-0.5 self-center shadow">
+                <span><i class="fa-solid fa-hand-pointer mr-1"></i>Moves: <b id="moves-left">0</b></span>
+                <span class="opacity-50">|</span>
+                <span><i class="fa-solid fa-clock mr-1"></i><b id="timer-left">02:00</b></span>
+            </div>
+
+            <!-- Row 2: Next Up Preview + 4 Bear-Eared Toolboxes -->
+            <div class="flex flex-col items-center gap-1">
+                <div class="flex items-center gap-2 text-[10px] font-bold text-white/95 bg-purple-950/35 px-2.5 py-0.5 rounded-full border border-white/25">
+                    <span>NEXT UP:</span>
+                    <span id="next-dot-0" class="w-3 h-3 rounded-full border border-white shadow-sm"></span>
+                    <span id="next-dot-1" class="w-3 h-3 rounded-full border border-white shadow-sm opacity-80"></span>
+                    <span id="next-dot-2" class="w-3 h-3 rounded-full border border-white shadow-sm opacity-55"></span>
+                    <button onclick="openGuideModal()" class="interactive ml-1 text-amber-300 hover:text-white underline">Guide</button>
+                </div>
+                <div id="toolbox-row" class="flex items-center justify-center gap-1.5 sm:gap-2.5 pt-2"></div>
+            </div>
+
+            <!-- Row 3: Screw Progress | Buffer Holes | Combo/Fever Badge -->
+            <div class="flex items-center justify-between px-0.5 gap-1">
+                <div class="interactive flex items-center gap-1 bg-white/90 border-2 border-white rounded-full px-2 py-0.5 shadow-md text-slate-700 font-bold text-[11px] shrink-0">
+                    <i class="fa-solid fa-screwdriver-wrench text-purple-600"></i>
+                    <span id="screw-counter">0/57</span>
+                </div>
+
+                <div id="buffer-row" class="flex items-center justify-center gap-1 sm:gap-1.5 flex-1"></div>
+
+                <div id="combo-pill" class="interactive bg-purple-950/50 border-2 border-white/35 rounded-full px-2 py-0.5 text-amber-300 font-extrabold text-[11px] shrink-0 transition-transform">
+                    0 pts
+                </div>
+            </div>
+        </div>
+
+        <!-- Hammer Smash Mode Banner -->
+        <div id="hammer-banner" class="hidden self-center bg-rose-600/95 text-white border-2 border-white px-4 py-1.5 rounded-full text-xs font-bold shadow-xl animate-bounce">
+            🔨 SMASH MODE: Tap any outer plate to shatter it, or tap an obstacle screw!
+        </div>
+
+        <!-- BOTTOM SECTION: 4 Tactile Boosters -->
+        <div class="w-full max-w-md mx-auto flex items-center justify-center gap-3.5 sm:gap-5 pb-1">
+            <button id="btn-hole" onclick="useHoleBooster()" class="interactive booster-btn" title="Add +1 Buffer Hole (60 coins)">
+                <div class="w-8 h-8 rounded-full bg-slate-700 border-[2.5px] border-slate-300 shadow-inner flex items-center justify-center text-amber-400 font-black text-[11px]">+1</div>
+                <span class="text-[9px] font-extrabold text-amber-900 mt-0.5">60<i class="fa-solid fa-coins ml-0.5"></i></span>
+                <span id="badge-hole" class="badge-count">1</span>
+            </button>
+
+            <button id="btn-hammer" onclick="toggleHammerBooster()" class="interactive booster-btn" title="Hammer Smash (50 coins)">
+                <i class="fa-solid fa-hammer text-xl text-slate-600 -rotate-45 drop-shadow"></i>
+                <span class="text-[9px] font-extrabold text-amber-900 mt-0.5">50<i class="fa-solid fa-coins ml-0.5"></i></span>
+                <span id="badge-hammer" class="badge-count">2</span>
+            </button>
+
+            <button id="btn-broom" onclick="useBroomBooster()" class="interactive booster-btn" title="Magnet Sweep Buffer (70 coins)">
+                <i class="fa-solid fa-broom text-xl text-rose-500 rotate-12 drop-shadow"></i>
+                <span class="text-[9px] font-extrabold text-amber-900 mt-0.5">70<i class="fa-solid fa-coins ml-0.5"></i></span>
+                <span id="badge-broom" class="badge-count">1</span>
+            </button>
+
+            <button id="btn-undo" onclick="useUndoBooster()" class="interactive booster-btn" title="Undo Last Move (40 coins)">
+                <i class="fa-solid fa-rotate-left text-xl text-indigo-600 drop-shadow"></i>
+                <span class="text-[9px] font-extrabold text-amber-900 mt-0.5">40<i class="fa-solid fa-coins ml-0.5"></i></span>
+                <span id="badge-undo" class="badge-count">2</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Left Side Controls: Zoom Slider + Reset View -->
+    <div class="zoom-slider-wrap">
+        <button onclick="nudgeZoom(-0.7)" class="w-7 h-7 rounded-full bg-amber-400 border-2 border-white text-white font-black text-base shadow flex items-center justify-center active:scale-90 transition">+</button>
+        <input id="zoom-slider" class="vertical-zoom" type="range" min="4.5" max="11.5" step="0.1" value="8.0">
+        <button onclick="nudgeZoom(0.7)" class="w-7 h-7 rounded-full bg-amber-400 border-2 border-white text-white font-black text-base shadow flex items-center justify-center active:scale-90 transition">−</button>
+        <button onclick="resetView()" class="mt-1 w-8 h-8 rounded-full bg-purple-950/60 border-2 border-white/60 text-white text-xs shadow flex items-center justify-center active:scale-90 transition" title="Reset Camera View">
+            <i class="fa-solid fa-arrows-to-dot"></i>
+        </button>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="toast" class="fixed top-48 left-1/2 -translate-x-1/2 bg-slate-900/92 text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-lg z-50 pointer-events-none opacity-0 transition-opacity duration-200 whitespace-nowrap"></div>
+
+    <!-- Pause / Level Select Modal -->
+    <div id="pause-modal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-xs text-center border-4 border-purple-300 shadow-2xl animate-pop">
+            <h2 class="text-2xl font-bold text-purple-900 mb-1">Screw Master 3D</h2>
+            <p class="text-xs text-slate-500 font-semibold mb-4">Peel outer plates to expose inner screws!</p>
+            <div class="flex flex-col gap-2">
+                <button onclick="closeModal('pause-modal')" class="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold shadow-[0_4px_0_#15803d] active:translate-y-0.5">
+                    <i class="fa-solid fa-play mr-1.5"></i> Resume
+                </button>
+                <button onclick="restartCurrentLevel()" class="w-full py-2.5 rounded-xl bg-amber-400 text-amber-950 font-bold shadow-[0_4px_0_#b45309] active:translate-y-0.5">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Restart Level
+                </button>
+                <button onclick="closeModal('pause-modal'); openGuideModal();" class="w-full py-2.5 rounded-xl bg-indigo-500 text-white font-bold shadow-[0_4px_0_#3730a3] active:translate-y-0.5">
+                    <i class="fa-solid fa-book-open mr-1.5"></i> Mechanic Guide
+                </button>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200">
+                <p class="text-xs font-bold text-slate-500 mb-2 uppercase tracking-wide">Level Select</p>
+                <div id="level-select-grid" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visual Mechanic Guide Modal -->
+    <div id="guide-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm border-4 border-amber-300 shadow-2xl animate-pop">
+            <h2 class="text-xl font-bold text-purple-900 text-center mb-3">⚙️ Screw Obstacles Guide</h2>
+            <div class="space-y-2 text-xs text-slate-700">
+                <div class="flex items-center gap-2.5 bg-amber-50 p-2 rounded-xl border border-amber-200">
+                    <span class="w-7 h-7 rounded-full bg-amber-700 text-white font-bold flex items-center justify-center shrink-0">🛠</span>
+                    <div><b>Rusted:</b> Tap twice — 1st tap scrapes rust off, 2nd tap unscrews.</div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-sky-50 p-2 rounded-xl border border-sky-200">
+                    <span class="w-7 h-7 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center shrink-0">❄</span>
+                    <div><b>Frozen Ice:</b> Remove other screws to crack & thaw the ice counter.</div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-slate-100 p-2 rounded-xl border border-slate-300">
+                    <span class="w-7 h-7 rounded-full bg-slate-600 text-white font-bold flex items-center justify-center shrink-0">?</span>
+                    <div><b>Mystery:</b> Hidden color! Revealed when adjacent/covering part clears or tapped.</div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-rose-50 p-2 rounded-xl border border-rose-200">
+                    <span class="w-7 h-7 rounded-full bg-rose-600 text-white font-bold flex items-center justify-center shrink-0">💣</span>
+                    <div><b>Countdown Bomb:</b> Ticks down every move! Remove before 0 or BOOM!</div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-yellow-50 p-2 rounded-xl border border-yellow-300">
+                    <span class="w-7 h-7 rounded-full bg-yellow-400 text-amber-950 font-bold flex items-center justify-center shrink-0">🔑</span>
+                    <div><b>Key & Padlock:</b> Unscrew the golden Key to unlock its linked Padlock!</div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-emerald-50 p-2 rounded-xl border border-emerald-200">
+                    <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0">⚙</span>
+                    <div><b>Shutter Gate:</b> Alternates OPEN / CLOSED every single move. Time it!</div>
+                </div>
+            </div>
+            <button onclick="closeModal('guide-modal')" class="mt-4 w-full py-2.5 rounded-xl bg-purple-600 text-white font-bold shadow-[0_4px_0_#4c1d95]">Got It!</button>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="win-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-white to-purple-50 rounded-3xl p-6 w-full max-w-xs text-center border-4 border-amber-300 shadow-2xl animate-pop">
+            <div class="text-5xl mb-2">🏆</div>
+            <h2 id="win-title" class="text-2xl font-bold text-purple-900">Level Clear!</h2>
+            <div id="win-stars" class="flex justify-center gap-2 text-3xl text-amber-400 my-2"></div>
+            <p class="text-sm text-slate-600 font-semibold mb-4">
+                Score: <span id="win-score" class="text-purple-700 font-bold">0</span> &nbsp;|&nbsp;
+                Reward: <span class="text-amber-600 font-bold">+<span id="win-coins">80</span> <i class="fa-solid fa-coins"></i></span>
+            </p>
+            <button onclick="goNextLevel()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold text-lg shadow-[0_4px_0_#15803d] active:translate-y-0.5">
+                Next Level <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Fail Modal -->
+    <div id="fail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-white to-rose-50 rounded-3xl p-6 w-full max-w-xs text-center border-4 border-rose-300 shadow-2xl animate-pop">
+            <div class="text-5xl mb-2">💥</div>
+            <h2 id="fail-title" class="text-2xl font-bold text-rose-700 mb-1">Out of Space!</h2>
+            <p id="fail-reason" class="text-sm text-slate-600 mb-4">All buffer holding holes are full.</p>
+            <div class="flex flex-col gap-2.5">
+                <button id="revive-btn" onclick="reviveWithCoins()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold shadow-[0_4px_0_#c2410c]">
+                    <i class="fa-solid fa-broom mr-1.5"></i> Continue & Clear Buffer (50 <i class="fa-solid fa-coins"></i>)
+                </button>
+                <button onclick="restartCurrentLevel()" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-bold shadow-[0_4px_0_#be123c]">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Retry Level
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           PALETTE, LEVELS & PERSISTENCE
+        ========================================================= */
+        const PALETTE = {
+            red:    { hex: '#ff4757', three: 0xff4757 },
+            purple: { hex: '#8b5cf6', three: 0x8b5cf6 },
+            blue:   { hex: '#38bdf8', three: 0x38bdf8 },
+            orange: { hex: '#fb923c', three: 0xfb923c },
+            lime:   { hex: '#84cc16', three: 0x84cc16 },
+            pink:   { hex: '#ec4899', three: 0xec4899 },
+            teal:   { hex: '#14b8a6', three: 0x14b8a6 }
+        };
+
+        const LEVELS = [
+            { id: 1, name: 'Rose Bud',       icon: '🌹', target: 27, colors: ['red', 'purple', 'lime', 'pink'],                         moves: 40, time: 150, obs: { rusted: 4 } },
+            { id: 2, name: 'Fresh Lime',     icon: '🍋', target: 39, colors: ['red', 'purple', 'blue', 'orange', 'lime'],               moves: 54, time: 180, obs: { ice: 4, mystery: 4, rusted: 2 } },
+            { id: 3, name: 'Red Crab Feast', icon: '🦀', target: 57, colors: ['red', 'purple', 'blue', 'orange', 'lime', 'pink'],       moves: 78, time: 230, obs: { keyLock: 2, bomb: 2, ice: 3, mystery: 4, rusted: 3 } },
+            { id: 4, name: 'Beach Ball',     icon: '🏖️', target: 54, colors: ['red', 'blue', 'orange', 'purple', 'lime', 'pink'],       moves: 72, time: 215, obs: { shutter: 4, bomb: 2, ice: 4, mystery: 3 } },
+            { id: 5, name: 'Mystery Cube',   icon: '🧊', target: 66, colors: ['red', 'purple', 'blue', 'orange', 'lime', 'pink', 'teal'], moves: 88, time: 260, obs: { keyLock: 2, shutter: 4, bomb: 3, ice: 4, mystery: 5, rusted: 4 } }
+        ];
+
+        const DIFFICULTIES = ['NORMAL', 'HARD', 'INSANE'];
+        let diffIdx = 0;
+
+        // Persistent Save State
+        const SAVE_KEY = 'screw_master_3d_v2';
+        let saveData = { coins: 200, stars: { 0: 3, 1: 2 }, highScores: {} };
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+        } catch (e) {}
+        function persistSave() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+        }
+
+        /* =========================================================
+           PROCEDURAL WEB AUDIO SYNTHESIZER + HAPTICS
+        ========================================================= */
+        const SFX = {
+            ctx: null,
+            muted: false,
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            vibrate(ms = 12) {
+                if (!this.muted && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {}
+            },
+            tone(f0, f1, dur, type = 'sine', g = 0.13) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(f0, now);
+                if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + dur);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(g, now + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            },
+            click()     { this.init(); this.tone(420, 620, 0.07, 'triangle', 0.11); },
+            clink()     { this.init(); this.vibrate(18); this.tone(950, 650, 0.08, 'square', 0.07); this.tone(1380, 960, 0.09, 'sine', 0.07); },
+            rust()      { this.init(); this.vibrate(20); this.tone(240, 120, 0.12, 'sawtooth', 0.1); this.tone(600, 300, 0.08, 'square', 0.06); },
+            iceCrack()  { this.init(); this.tone(1500, 520, 0.11, 'sawtooth', 0.06); this.tone(1900, 950, 0.09, 'triangle', 0.08); },
+            unscrew()   { this.init(); this.vibrate(10); this.tone(260, 780, 0.15, 'triangle', 0.11); this.tone(520, 1040, 0.14, 'sine', 0.06); },
+            plateDrop() { this.init(); this.vibrate(25); this.tone(240, 70, 0.25, 'triangle', 0.14); this.tone(160, 50, 0.22, 'sine', 0.1); },
+            shutter()   { this.init(); this.tone(360, 260, 0.06, 'square', 0.04); },
+            unlock()    { this.init(); this.vibrate(20); this.tone(660, 990, 0.12, 'triangle', 0.12); setTimeout(() => this.tone(990, 1320, 0.14, 'sine', 0.12), 90); },
+            defuse()    { this.init(); this.tone(587, 880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(880, 1175, 0.16, 'triangle', 0.12), 80); },
+            matchNote(streak) {
+                this.init();
+                const pentatonic = [523, 587, 659, 784, 880, 1046, 1175, 1318];
+                const f = pentatonic[Math.min(pentatonic.length - 1, Math.max(0, streak - 1))];
+                this.tone(f, f * 1.05, 0.12, 'sine', 0.13);
+            },
+            boxClear()  { this.init(); this.vibrate([15, 30, 20]); [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, f * 1.02, 0.15, 'triangle', 0.11), i * 55)); },
+            tick()      { this.init(); this.tone(880, 620, 0.045, 'square', 0.05); },
+            heartbeat() { this.init(); this.tone(95, 55, 0.16, 'sine', 0.16); },
+            warn()      { this.init(); this.vibrate(35); this.tone(180, 120, 0.22, 'sawtooth', 0.09); },
+            smash()     { this.init(); this.vibrate(40); this.tone(160, 48, 0.22, 'square', 0.14); this.tone(640, 180, 0.14, 'triangle', 0.1); },
+            win()       { this.init(); this.vibrate([20, 40, 20, 40, 50]); [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone(f, f, 0.24, 'triangle', 0.13), i * 85)); }
+        };
+
+        /* =========================================================
+           BOKEH BACKGROUND & 2D CONFETTI / BEAM FX
+        ========================================================= */
+        const bokehCanvas = document.getElementById('bokeh-canvas');
+        const bokehCtx = bokehCanvas.getContext('2d');
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let bokehDots = [];
+        let particles = [];
+        let beams = [];
+
+        function resizeCanvases() {
+            bokehCanvas.width = fxCanvas.width = window.innerWidth;
+            bokehCanvas.height = fxCanvas.height = window.innerHeight;
+            if (bokehDots.length === 0) {
+                for (let i = 0; i < 24; i++) {
+                    bokehDots.push({
+                        x: Math.random() * window.innerWidth,
+                        y: Math.random() * window.innerHeight,
+                        r: 14 + Math.random() * 44,
+                        vy: -0.15 - Math.random() * 0.35,
+                        vx: (Math.random() - 0.5) * 0.2,
+                        a: 0.06 + Math.random() * 0.1
+                    });
+                }
+            }
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        function spawnConfetti(x, y, count = 24, colors = null) {
+            const palette = colors || ['#ff4757', '#fbbf24', '#38bdf8', '#84cc16', '#ec4899', '#a78bfa'];
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 2.5 + Math.random() * 6.5;
+                particles.push({
+                    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.2,
+                    size: 5 + Math.random() * 5,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.28,
+                    life: 1, decay: 0.018 + Math.random() * 0.016
+                });
+            }
+        }
+
+        function spawnGoldenBeam(x1, y1, x2, y2) {
+            beams.push({ x1, y1, x2, y2, life: 1.0 });
+        }
+
+        function update2DCanvas() {
+            bokehCtx.clearRect(0, 0, bokehCanvas.width, bokehCanvas.height);
+            for (const d of bokehDots) {
+                d.x += d.vx; d.y += d.vy;
+                if (d.y < -d.r) { d.y = bokehCanvas.height + d.r; d.x = Math.random() * bokehCanvas.width; }
+                bokehCtx.beginPath();
+                bokehCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                bokehCtx.fillStyle = `rgba(255,255,255,${d.a})`;
+                bokehCtx.fill();
+            }
+
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = beams.length - 1; i >= 0; i--) {
+                const b = beams[i];
+                b.life -= 0.035;
+                if (b.life <= 0) { beams.splice(i, 1); continue; }
+                fxCtx.save();
+                fxCtx.globalAlpha = b.life;
+                fxCtx.strokeStyle = '#facc15';
+                fxCtx.lineWidth = 5;
+                fxCtx.shadowColor = '#f59e0b';
+                fxCtx.shadowBlur = 14;
+                fxCtx.beginPath();
+                fxCtx.moveTo(b.x1, b.y1);
+                fxCtx.lineTo(b.x2, b.y2);
+                fxCtx.stroke();
+                fxCtx.restore();
+            }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.rot += p.vrot; p.life -= p.decay;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, p.life);
+                fxCtx.translate(p.x, p.y);
+                fxCtx.rotate(p.rot);
+                fxCtx.fillStyle = p.color;
+                fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                fxCtx.restore();
+            }
+        }
+
+        /* =========================================================
+           GAME STATE
+        ========================================================= */
+        let currentLevelIdx = 2; // Start on Signature Level 3 (Red Crab Feast - 57 screws)
+        let score = 0;
+        let combo = 0;
+        let lastMatchTime = 0;
+        let boosters = { hole: 1, hammer: 2, broom: 1, undo: 2 };
+        let hammerActive = false;
+
+        let movesLeft = 0;
+        let timeLeft = 0;
+        let timerInterval = null;
+        let gameOver = false;
+
+        let plates = [];          // { id, mesh, layer, screwIds: Set, detached }
+        let fallingPlates = [];
+        let rattlingPlates = [];
+        let screws = [];
+        let animatingScrews = [];
+        let shakingScrews = [];
+        let undoStack = [];       // Stores last extracted screw for Undo booster
+
+        let totalScrews = 0;
+        let clearedScrews = 0;
+        let toolboxQueue = [];
+        let activeToolboxes = [];
+        let bufferCapacity = 5;
+        let bufferItems = [];
+
+        const badgesLayer = document.getElementById('screw-badges-layer');
+
+        /* =========================================================
+           THREE.JS SCENE SETUP + PINCH / DRAG / ZOOM
+        ========================================================= */
+        let scene, camera, renderer, modelGroup;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        let isDragging = false;
+        let pointerDownPos = { x: 0, y: 0 };
+        let prevPointer = { x: 0, y: 0 };
+        let targetRot = { x: 0.92, y: 0 };
+        let defaultRot = { x: 0.92, y: 0 };
+        let targetZoom = 8.0;
+        let activeTouches = new Map();
+        let lastPinchDist = 0;
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 0, targetZoom);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.HemisphereLight(0xfffaf2, 0x6c52c9, 0.95));
+            const keyLight = new THREE.DirectionalLight(0xfff6e5, 1.15);
+            keyLight.position.set(5, 9, 7);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0xffd6a5, 0.65);
+            rimLight.position.set(-6, 4, -6);
+            scene.add(rimLight);
+
+            const fillLight = new THREE.DirectionalLight(0xd8b4fe, 0.45);
+            fillLight.position.set(-4, -3, 5);
+            scene.add(fillLight);
+
+            modelGroup = new THREE.Group();
+            scene.add(modelGroup);
+
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => {
+                SFX.init();
+                activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (activeTouches.size === 1) {
+                    isDragging = true;
+                    pointerDownPos = { x: e.clientX, y: e.clientY };
+                    prevPointer = { x: e.clientX, y: e.clientY };
+                } else if (activeTouches.size === 2) {
+                    isDragging = false;
+                    const pts = Array.from(activeTouches.values());
+                    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (activeTouches.has(e.pointerId)) {
+                    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                }
+                if (activeTouches.size === 2) {
+                    const pts = Array.from(activeTouches.values());
+                    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                    if (lastPinchDist > 0) setZoom(targetZoom - (dist - lastPinchDist) * 0.025);
+                    lastPinchDist = dist;
+                    return;
+                }
+                if (!isDragging) return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                targetRot.y += dx * 0.0085;
+                targetRot.x += dy * 0.0085;
+                targetRot.x = Math.max(-Math.PI / 2.05, Math.min(Math.PI / 2.05, targetRot.x));
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            const endPtr = (e) => {
+                activeTouches.delete(e.pointerId);
+                if (activeTouches.size < 2) lastPinchDist = 0;
+                if (!isDragging) return;
+                isDragging = false;
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 10) {
+                    handleTapOnCanvas(e.clientX, e.clientY);
+                }
+            };
+            window.addEventListener('pointerup', endPtr);
+            window.addEventListener('pointercancel', endPtr);
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                setZoom(targetZoom + e.deltaY * 0.005);
+            }, { passive: false });
+
+            document.getElementById('zoom-slider').addEventListener('input', (e) => setZoom(parseFloat(e.target.value)));
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            loadLevel(currentLevelIdx);
+            animate();
+        }
+
+        function setZoom(val) {
+            targetZoom = Math.max(4.5, Math.min(11.5, val));
+            document.getElementById('zoom-slider').value = targetZoom.toFixed(1);
+        }
+        function nudgeZoom(d) { setZoom(targetZoom + d); }
+        function resetView() {
+            SFX.click();
+            targetRot = { x: defaultRot.x, y: defaultRot.y };
+            setZoom(8.0);
+        }
+
+        /* =========================================================
+           SCREW & 6 OBSTACLE MESH FACTORY
+        ========================================================= */
+        function createScrewMesh(colorKey, obs) {
+            const c = PALETTE[colorKey];
+            const group = new THREE.Group();
+
+            const initColor = obs.type === 'mystery' ? 0x64748b : (obs.type === 'rusted' ? 0xb45309 : c.three);
+            const headMat = new THREE.MeshStandardMaterial({
+                color: initColor,
+                roughness: obs.type === 'rusted' ? 0.82 : 0.24,
+                metalness: obs.type === 'mystery' ? 0.65 : 0.26
+            });
+            const head = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.185, 0.105, 22), headMat);
+            head.rotation.x = Math.PI / 2;
+            head.position.z = 0.055;
+            group.add(head);
+
+            const rimColor = obs.type === 'bomb' ? 0xff1e38 : (obs.type === 'key' ? 0xfacc15 : initColor);
+            const rimMat = new THREE.MeshStandardMaterial({ color: rimColor, roughness: 0.25, metalness: 0.35 });
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.024, 8, 22), rimMat);
+            rim.position.z = 0.105;
+            group.add(rim);
+
+            // Phillips cross slot
+            const slotMat = new THREE.MeshBasicMaterial({ color: 0x1e2030 });
+            const slotA = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.04, 0.028), slotMat);
+            slotA.position.z = 0.108;
+            slotA.rotation.z = Math.PI / 4;
+            group.add(slotA);
+            const slotB = slotA.clone();
+            slotB.rotation.z = -Math.PI / 4;
+            group.add(slotB);
+
+            // Threaded shaft
+            const shaft = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.075, 0.06, 0.45, 14),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 })
+            );
+            shaft.rotation.x = Math.PI / 2;
+            shaft.position.z = -0.19;
+            group.add(shaft);
+
+            // Optional Ice Cube casing
+            let overlayMesh = null;
+            if (obs.type === 'ice') {
+                overlayMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.36, 0.36, 0.2),
+                    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.6, roughness: 0.08 })
+                );
+                overlayMesh.position.z = 0.08;
+                group.add(overlayMesh);
+            } else if (obs.type === 'shutter') {
+                overlayMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.2, 0.2, 0.06, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
+                );
+                overlayMesh.rotation.x = Math.PI / 2;
+                overlayMesh.position.z = 0.13;
+                overlayMesh.visible = obs.closed;
+                group.add(overlayMesh);
+            }
+
+            // Generous tap hitbox
+            const hit = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshBasicMaterial({ visible: false }));
+            hit.position.z = 0.06;
+            group.add(hit);
+
+            // DOM Badge
+            let badgeEl = null;
+            if (obs.type) {
+                badgeEl = document.createElement('div');
+                badgeEl.className = `screw-badge ${obs.type}`;
+                badgesLayer.appendChild(badgeEl);
+            }
+            return { group, headMat, rimMat, overlayMesh, badgeEl };
+        }
+
+        function registerPlate(mesh, layer = 1) {
+            const id = plates.length;
+            mesh.userData.plateId = id;
+            const plate = { id, mesh, layer, screwIds: new Set(), detached: false, basePos: mesh.position.clone() };
+            plates.push(plate);
+            modelGroup.add(mesh);
+            return plate;
+        }
+
+        function clearModel() {
+            while (modelGroup.children.length > 0) modelGroup.remove(modelGroup.children[0]);
+            badgesLayer.innerHTML = '';
+            plates = [];
+            fallingPlates = [];
+            rattlingPlates = [];
+            screws = [];
+            animatingScrews = [];
+            shakingScrews = [];
+            undoStack = [];
+        }
+
+        /* =========================================================
+           5 HANDCRAFTED MULTI-LAYER 3D MODELS
+        ========================================================= */
+        // Level 1: Rose Bud (27 screws)
+        function buildRoseModel() {
+            const spots = [];
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.75, 22, 22), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.35 }));
+            core.scale.set(1, 1.15, 1);
+            modelGroup.add(core);
+
+            // 9 Inner Bud Core screws (Layer 0)
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 0.78, 0.2, Math.sin(a) * 0.78), normal: new THREE.Vector3(Math.cos(a), 0.2, Math.sin(a)), plateId: null, blockedBy: null, layer: 0 });
+            }
+            for (let i = 0; i < 3; i++) {
+                const a = (i / 3) * Math.PI * 2;
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 0.35, 0.85, Math.sin(a) * 0.35), normal: new THREE.Vector3(0, 1, 0), plateId: null, blockedBy: null, layer: 0 });
+            }
+
+            // 6 Outer Curled Rose Petals (3 screws each = 18 -> Total 27)
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const petal = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.76, 18, 18),
+                    new THREE.MeshStandardMaterial({ color: i % 2 ? 0xf43f5e : 0xe11d48, roughness: 0.28 })
+                );
+                petal.scale.set(0.9, 1.18, 0.34);
+                petal.position.set(Math.cos(a) * 0.96, 0.15, Math.sin(a) * 0.96);
+                petal.lookAt(0, 0.65, 0);
+                const plate = registerPlate(petal, 1);
+                spots[i].blockedBy = plate.id;
+
+                [-0.28, 0, 0.28].forEach((yo, k) => {
+                    const ang = a + (k - 1) * 0.18;
+                    spots.push({ pos: new THREE.Vector3(Math.cos(ang) * 1.16, 0.18 + yo, Math.sin(ang) * 1.16), normal: new THREE.Vector3(Math.cos(ang), 0.2, Math.sin(ang)), plateId: plate.id, blockedBy: null, layer: 1 });
+                });
+            }
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 1.8, 14), new THREE.MeshStandardMaterial({ color: 0x4d9c1f }));
+            stem.position.y = -1.55;
+            modelGroup.add(stem);
+            return spots;
+        }
+
+        // Level 2: Fresh Lime (39 screws)
+        function buildLimeModel() {
+            const spots = [];
+            const limeBase = new THREE.Mesh(new THREE.SphereGeometry(1.75, 32, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4b8316, roughness: 0.38 }));
+            modelGroup.add(limeBase);
+            const pith = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.74, 0.1, 32), new THREE.MeshStandardMaterial({ color: 0xd9f99d }));
+            modelGroup.add(pith);
+
+            // Top detachable pulp cap (shields 6 inner core screws)
+            const capDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 0.14, 28), new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.28 }));
+            capDisc.position.y = 0.1;
+            const capPlate = registerPlate(capDisc, 1);
+
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 0.7, 0.08, Math.sin(a) * 0.7), normal: new THREE.Vector3(0, 1, 0), plateId: null, blockedBy: capPlate.id, layer: 0 });
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 1.16, 0.18, Math.sin(a) * 1.16), normal: new THREE.Vector3(0, 1, 0), plateId: capPlate.id, blockedBy: null, layer: 1 });
+            }
+
+            // 6 Outer rind wedges (3 screws each = 18) + 9 bottom rind screws = 39 total
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const wedge = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.52, 0.16), new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.35 }));
+                wedge.position.set(Math.cos(a) * 1.56, -0.75, Math.sin(a) * 1.56);
+                wedge.lookAt(0, -0.35, 0);
+                const wp = registerPlate(wedge, 1);
+                [-0.17, 0, 0.17].forEach((off, k) => {
+                    const ang = a + off;
+                    spots.push({ pos: new THREE.Vector3(Math.cos(ang) * 1.66, -0.72 + (k === 1 ? 0.12 : -0.06), Math.sin(ang) * 1.66), normal: new THREE.Vector3(Math.cos(ang), -0.35, Math.sin(ang)), plateId: wp.id, blockedBy: null, layer: 1 });
+                });
+            }
+            for (let i = 0; i < 9; i++) {
+                const a = (i / 9) * Math.PI * 2;
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 1.38, -1.25, Math.sin(a) * 1.38), normal: new THREE.Vector3(Math.cos(a), -0.75, Math.sin(a)), plateId: null, blockedBy: null, layer: 0 });
+            }
+            return spots;
+        }
+
+        // Level 3 (Hero): Red Crab Feast (57 screws)
+        function buildCrabBowlModel() {
+            const spots = [];
+            const bowlMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.16, metalness: 0.06 });
+            const bowlOuter = new THREE.Mesh(new THREE.CylinderGeometry(2.22, 1.5, 1.05, 42, 1, true), bowlMat);
+            bowlOuter.position.y = -0.25;
+            modelGroup.add(bowlOuter);
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.14, 16, 48), bowlMat);
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.27;
+            modelGroup.add(rim);
+            const broth = new THREE.Mesh(new THREE.CircleGeometry(2.05, 40), new THREE.MeshStandardMaterial({ color: 0x5c3416, roughness: 0.12 }));
+            broth.rotation.x = -Math.PI / 2;
+            broth.position.y = 0.05;
+            modelGroup.add(broth);
+
+            // Inner golden treasure/meat core
+            const crabBright = new THREE.MeshStandardMaterial({ color: 0xe64a2e, roughness: 0.22 });
+            const meatCore = new THREE.Mesh(new THREE.SphereGeometry(0.9, 24, 18), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.3 }));
+            meatCore.scale.set(0.88, 0.36, 1.05);
+            meatCore.position.set(-0.06, 0.22, 0);
+            modelGroup.add(meatCore);
+
+            // Detachable Upper Crab Carapace (shields 6 inner treasure screws)
+            const carapace = new THREE.Mesh(new THREE.SphereGeometry(1.06, 28, 22), crabBright);
+            carapace.scale.set(0.94, 0.46, 1.14);
+            carapace.position.set(-0.06, 0.42, 0);
+            const shellPlate = registerPlate(carapace, 1);
+
+            [[-0.36, 0.56, 0.4], [0.24, 0.56, 0.36], [-0.06, 0.62, 0], [-0.38, 0.55, -0.38], [0.26, 0.55, -0.36], [-0.06, 0.52, -0.72]].forEach(o => {
+                spots.push({ pos: new THREE.Vector3(o[0], o[1], o[2]), normal: new THREE.Vector3(0, 1, 0), plateId: null, blockedBy: shellPlate.id, layer: 0 });
+            });
+            for (let i = 0; i < 9; i++) {
+                const a = (i / 9) * Math.PI * 2;
+                const r = i % 3 === 0 ? 0.35 : 0.68;
+                spots.push({ pos: new THREE.Vector3(-0.06 + Math.cos(a) * r, 0.78 - r * 0.14, Math.sin(a) * r * 1.1), normal: new THREE.Vector3(0, 1, 0), plateId: shellPlate.id, blockedBy: null, layer: 1 });
+            }
+
+            // 2 Articulated Claws (4 screws each = 8)
+            [-1, 1].forEach(side => {
+                const claw = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 16), crabBright);
+                claw.scale.set(0.88, 0.55, 1.3);
+                claw.position.set(side * 1.2, 0.32, 0.18);
+                const cp = registerPlate(claw, 1);
+                [[-0.14, 0.25], [0.14, 0.25], [-0.14, -0.2], [0.14, -0.2]].forEach(([dx, dz]) => {
+                    spots.push({ pos: new THREE.Vector3(side * 1.2 + dx, 0.56, 0.18 + dz), normal: new THREE.Vector3(0, 1, 0), plateId: cp.id, blockedBy: null, layer: 1 });
+                });
+            });
+
+            // 6 Segmented Legs (2 screws each = 12)
+            for (let i = 0; i < 3; i++) {
+                [-1, 1].forEach(side => {
+                    const z = -0.35 - i * 0.35;
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.065, 1.0, 12), crabBright);
+                    leg.rotation.z = side * 1.2;
+                    leg.rotation.y = side * (0.22 + i * 0.12);
+                    leg.position.set(side * 1.1, 0.2, z);
+                    const lp = registerPlate(leg, 1);
+                    spots.push({ pos: new THREE.Vector3(side * 0.98, 0.33, z), normal: new THREE.Vector3(0, 1, 0), plateId: lp.id, blockedBy: null, layer: 1 });
+                    spots.push({ pos: new THREE.Vector3(side * 1.32, 0.31, z - 0.06), normal: new THREE.Vector3(0, 1, 0), plateId: lp.id, blockedBy: null, layer: 1 });
+                });
+            }
+
+            // Lemon Wedge (4 screws)
+            const lemon = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 }));
+            lemon.position.set(-0.12, 0.24, 1.52);
+            const lemP = registerPlate(lemon, 1);
+            [[-0.22, -0.14], [0.2, -0.14], [-0.18, 0.18], [0.18, 0.18]].forEach(([dx, dz]) => {
+                spots.push({ pos: new THREE.Vector3(-0.12 + dx, 0.33, 1.52 + dz), normal: new THREE.Vector3(0, 1, 0), plateId: lemP.id, blockedBy: null, layer: 1 });
+            });
+
+            // 18 Broth & Rim Ring Screws -> 6+9+8+12+4+18 = 57 EXACT
+            for (let i = 0; i < 12; i++) {
+                const a = (i / 12) * Math.PI * 2;
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 1.72, 0.12, Math.sin(a) * 1.72), normal: new THREE.Vector3(0, 1, 0), plateId: null, blockedBy: null, layer: 0 });
+            }
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2 + 0.26;
+                spots.push({ pos: new THREE.Vector3(Math.cos(a) * 2.22, 0.42, Math.sin(a) * 2.22), normal: new THREE.Vector3(0, 1, 0), plateId: null, blockedBy: null, layer: 0 });
+            }
+            return spots;
+        }
+
+        // Level 4: Beach Ball (54 screws)
+        function buildBeachBallModel() {
+            const spots = [];
+            const core = new THREE.Mesh(new THREE.SphereGeometry(1.3, 24, 20), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 }));
+            modelGroup.add(core);
+            const colors = [0xff4757, 0xffffff, 0x38bdf8, 0xffffff, 0xfacc15, 0xffffff];
+            for (let i = 0; i < 6; i++) {
+                const phiStart = (i / 6) * Math.PI * 2;
+                const seg = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.58, 14, 18, phiStart, Math.PI / 3),
+                    new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.2 })
+                );
+                const plate = registerPlate(seg, 1);
+                const mid = phiStart + Math.PI / 6;
+                for (let r = 0; r < 6; r++) {
+                    const lat = -0.85 + r * 0.34;
+                    const n = new THREE.Vector3(Math.cos(mid) * Math.cos(lat), Math.sin(lat), Math.sin(mid) * Math.cos(lat));
+                    spots.push({ pos: n.clone().multiplyScalar(1.58), normal: n, plateId: plate.id, blockedBy: null, layer: 1 });
+                }
+                [-0.35, 0, 0.35].forEach(lat => {
+                    const n = new THREE.Vector3(Math.cos(mid) * Math.cos(lat), Math.sin(lat), Math.sin(mid) * Math.cos(lat));
+                    spots.push({ pos: n.clone().multiplyScalar(1.32), normal: n, plateId: null, blockedBy: plate.id, layer: 0 });
+                });
+            }
+            return spots; // 36 outer + 18 inner = 54
+        }
+
+        // Level 5: Mystery Cube (66 screws)
+        function buildMysteryCubeModel() {
+            const spots = [];
+            const reactor = new THREE.Mesh(
+                new THREE.BoxGeometry(1.86, 1.86, 1.86),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x312e81, emissiveIntensity: 0.45, roughness: 0.3 })
+            );
+            modelGroup.add(reactor);
+
+            const plateColors = [0xff4757, 0x8b5cf6, 0x38bdf8, 0xfb923c, 0x84cc16, 0xf8fafc];
+            const dirs = [
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0)
+            ];
+            const outerOffsets = [[0,0],[0.56,0.56],[-0.56,0.56],[0.56,-0.56],[-0.56,-0.56],[0,0.62],[0,-0.62],[0.62,0]]; // 8 per face = 48
+            const innerOffsets = [[0.36,0],[-0.36,0],[0,0.36]]; // 3 per face = 18 -> Total 66
+
+            dirs.forEach((d, idx) => {
+                const facePlate = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.96, 1.96, 0.14),
+                    new THREE.MeshStandardMaterial({ color: plateColors[idx], roughness: 0.24, metalness: 0.1 })
+                );
+                facePlate.position.copy(d).multiplyScalar(1.06);
+                facePlate.lookAt(d.clone().multiplyScalar(3));
+                const fp = registerPlate(facePlate, 1);
+
+                const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d);
+                outerOffsets.forEach(([ox, oy]) => {
+                    spots.push({ pos: new THREE.Vector3(ox, oy, 1.14).applyQuaternion(q), normal: d.clone(), plateId: fp.id, blockedBy: null, layer: 1 });
+                });
+                innerOffsets.forEach(([ox, oy]) => {
+                    spots.push({ pos: new THREE.Vector3(ox, oy, 0.95).applyQuaternion(q), normal: d.clone(), plateId: null, blockedBy: fp.id, layer: 0 });
+                });
+            });
+            return spots;
+        }
+
+        /* =========================================================
+           ATTACH SCREWS + OBSTACLES + SOLVABLE QUEUE
+        ========================================================= */
+        function attachScrews(spots, lvl) {
+            const count = Math.floor(spots.length / 3) * 3;
+            const colorBag = [];
+            for (let i = 0; i < count / 3; i++) {
+                const ck = lvl.colors[i % lvl.colors.length];
+                colorBag.push(ck, ck, ck);
+            }
+            for (let i = colorBag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [colorBag[i], colorBag[j]] = [colorBag[j], colorBag[i]];
+            }
+
+            // Smart Solvable-Yet-Tricky Queue: prioritize exposed surface colors early, mix 1-layer deep colors mid-game
+            const counts = {};
+            colorBag.forEach(c => counts[c] = (counts[c] || 0) + 1);
+            const queue = [];
+            Object.keys(counts).forEach(ck => {
+                for (let k = 0; k < counts[ck] / 3; k++) queue.push(ck);
+            });
+            for (let i = queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [queue[i], queue[j]] = [queue[j], queue[i]];
+            }
+            toolboxQueue = queue;
+
+            // Plan 6 Obstacle Types on exposed outer-layer screws
+            const obsPlan = Array.from({ length: count }, () => ({ type: null, value: 0, closed: false, linkedIdx: null }));
+            const exposed = [];
+            for (let i = 0; i < count; i++) if (spots[i].blockedBy === null) exposed.push(i);
+            for (let i = exposed.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [exposed[i], exposed[j]] = [exposed[j], exposed[i]];
+            }
+
+            const o = lvl.obs || {};
+            let cur = 0;
+            const diffBonus = diffIdx; // HARD adds +1, INSANE adds +2 obstacles
+            for (let k = 0; k < (o.keyLock || 0) && cur + 1 < exposed.length; k++) {
+                const keyIdx = exposed[cur++];
+                const lockIdx = exposed[cur++];
+                obsPlan[keyIdx] = { type: 'key', value: 1, linkedIdx: lockIdx };
+                obsPlan[lockIdx] = { type: 'lock', value: 1, linkedIdx: keyIdx };
+            }
+            for (let k = 0; k < (o.bomb || 0) + (diffIdx === 2 ? 1 : 0) && cur < exposed.length; k++) {
+                obsPlan[exposed[cur++]] = { type: 'bomb', value: Math.max(7, 13 - diffIdx * 2 + k * 3) };
+            }
+            for (let k = 0; k < (o.ice || 0) + diffBonus && cur < exposed.length; k++) {
+                obsPlan[exposed[cur++]] = { type: 'ice', value: 2 + (k % 2) };
+            }
+            for (let k = 0; k < (o.shutter || 0) && cur < exposed.length; k++) {
+                obsPlan[exposed[cur++]] = { type: 'shutter', closed: k % 2 === 0 };
+            }
+            for (let k = 0; k < (o.rusted || 0) + diffBonus && cur < exposed.length; k++) {
+                obsPlan[exposed[cur++]] = { type: 'rusted', value: 1 };
+            }
+            for (let k = 0; k < (o.mystery || 0) && cur < exposed.length; k++) {
+                obsPlan[exposed[cur++]] = { type: 'mystery', value: 1 };
+            }
+
+            for (let i = 0; i < count; i++) {
+                const spot = spots[i];
+                const ck = colorBag[i];
+                const obs = obsPlan[i];
+                const built = createScrewMesh(ck, obs);
+                built.group.position.copy(spot.pos);
+                const normal = spot.normal.clone().normalize();
+                built.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+                built.group.userData = {
+                    idx: i,
+                    colorKey: ck,
+                    normal,
+                    basePos: spot.pos.clone(),
+                    plateId: spot.plateId,
+                    blockedBy: spot.blockedBy,
+                    obstacle: obs,
+                    headMat: built.headMat,
+                    rimMat: built.rimMat,
+                    overlayMesh: built.overlayMesh,
+                    badgeEl: built.badgeEl,
+                    removed: false
+                };
+                if (spot.plateId !== null && plates[spot.plateId]) {
+                    plates[spot.plateId].screwIds.add(i);
+                }
+                modelGroup.add(built.group);
+                screws.push(built.group);
+            }
+            totalScrews = count;
+        }
+
+        function loadLevel(idx) {
+            currentLevelIdx = idx;
+            gameOver = false;
+            clearModel();
+            clearInterval(timerInterval);
+            document.body.classList.remove('fever-active');
+
+            hammerActive = false;
+            document.getElementById('hammer-banner').classList.add('hidden');
+            document.getElementById('btn-hammer').classList.remove('active-mode');
+
+            clearedScrews = 0;
+            bufferCapacity = diffIdx === 2 ? 4 : 5;
+            bufferItems = [];
+            combo = 0;
+
+            const lvl = LEVELS[idx];
+            movesLeft = diffIdx === 2 ? Math.floor(lvl.moves * 0.88) : lvl.moves;
+            timeLeft = diffIdx === 2 ? Math.floor(lvl.time * 0.8) : lvl.time;
+
+            let spots = [];
+            if (idx === 0) { spots = buildRoseModel(); defaultRot = { x: 0.25, y: 0 }; }
+            else if (idx === 1) { spots = buildLimeModel(); defaultRot = { x: 0.6, y: -0.2 }; }
+            else if (idx === 2) { spots = buildCrabBowlModel(); defaultRot = { x: 0.92, y: 0 }; }
+            else if (idx === 3) { spots = buildBeachBallModel(); defaultRot = { x: 0.25, y: 0.4 }; }
+            else { spots = buildMysteryCubeModel(); defaultRot = { x: 0.45, y: 0.65 }; }
+            targetRot = { x: defaultRot.x, y: defaultRot.y };
+
+            attachScrews(spots, lvl);
+
+            activeToolboxes = [
+                { unlocked: true, colorKey: toolboxQueue.shift() || null, items: 0 },
+                { unlocked: true, colorKey: toolboxQueue.shift() || null, items: 0 },
+                { unlocked: false, colorKey: null, items: 0, cost: 80 },
+                { unlocked: false, colorKey: null, items: 0, cost: 120 }
+            ];
+
+            if (diffIdx > 0) startHardTimer();
+            renderAllHUD();
+            showToast(`Level ${lvl.id}: ${lvl.name} (${totalScrews} screws)`);
+        }
+
+        function startHardTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameOver || document.getElementById('pause-modal').classList.contains('flex') || document.getElementById('guide-modal').classList.contains('flex')) return;
+                timeLeft = Math.max(0, timeLeft - 1);
+                if (timeLeft <= 15 && timeLeft > 0) SFX.tick();
+                renderHardStats();
+                if (timeLeft === 0) triggerFail('Time Up!', 'The countdown timer ran out.');
+            }, 1000);
+        }
+
+        function cycleDifficulty() {
+            diffIdx = (diffIdx + 1) % DIFFICULTIES.length;
+            const name = DIFFICULTIES[diffIdx];
+            const btn = document.getElementById('diff-btn');
+            btn.textContent = name;
+            btn.className = `interactive px-2 py-1 rounded-full border-2 border-white/70 text-[10px] font-extrabold tracking-wide shadow transition text-white ${
+                diffIdx === 0 ? 'bg-emerald-500' : diffIdx === 1 ? 'bg-amber-500' : 'bg-rose-600'
+            }`;
+            document.getElementById('hard-stats-bar').classList.toggle('hidden', diffIdx === 0);
+            document.getElementById('hard-stats-bar').classList.toggle('flex', diffIdx > 0);
+            SFX.click();
+            loadLevel(currentLevelIdx);
+        }
+
+        /* =========================================================
+           TAP HANDLING, TRUE OCCLUSION & 6 OBSTACLES
+        ========================================================= */
+        function isScrewBlocked(ud) {
+            if (ud.blockedBy === null) return false;
+            const p = plates[ud.blockedBy];
+            return p && !p.detached;
+        }
+
+        function handleTapOnCanvas(clientX, clientY) {
+            if (gameOver) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+
+            // Hammer Mode: can shatter an outer plate OR neutralize an obstacle screw
+            if (hammerActive) {
+                const screwHits = raycaster.intersectObjects(screws, true);
+                if (screwHits.length > 0) {
+                    let obj = screwHits[0].object;
+                    while (obj && obj.parent !== modelGroup) obj = obj.parent;
+                    if (obj && !obj.userData.removed) { smashScrew(obj, clientX, clientY); return; }
+                }
+                const activePlateMeshes = plates.filter(p => !p.detached).map(p => p.mesh);
+                const plateHits = raycaster.intersectObjects(activePlateMeshes, true);
+                if (plateHits.length > 0) {
+                    const pid = plateHits[0].object.userData.plateId;
+                    if (pid !== undefined && plates[pid] && !plates[pid].detached) {
+                        shatterPlateWithHammer(plates[pid], clientX, clientY);
+                        return;
+                    }
+                }
+                return;
+            }
+
+            // True Physical Occlusion: raycast against BOTH screws and undetached plates
+            const activePlateMeshes = plates.filter(p => !p.detached).map(p => p.mesh);
+            const allTargets = [...screws, ...activePlateMeshes];
+            const hits = raycaster.intersectObjects(allTargets, true);
+            if (hits.length === 0) return;
+
+            // Find if first hit is a screw or a blocking plate
+            let hitObj = hits[0].object;
+            let root = hitObj;
+            while (root && root.parent !== modelGroup) root = root.parent;
+
+            if (root && root.userData.plateId !== undefined && root.userData.idx === undefined) {
+                // Clicked a plate directly — check if a screw is right behind it
+                const screwBehind = hits.find(h => {
+                    let r = h.object;
+                    while (r && r.parent !== modelGroup) r = r.parent;
+                    return r && r.userData.idx !== undefined && !r.userData.removed;
+                });
+                if (screwBehind) {
+                    SFX.clink();
+                    rattlePlate(plates[root.userData.plateId]);
+                    showToast('🔒 Blocked! Detach outer part first.');
+                }
+                return;
+            }
+
+            if (!root || root.userData.removed) return;
+            const ud = root.userData;
+
+            if (isScrewBlocked(ud)) {
+                SFX.clink();
+                shakeScrew(root);
+                if (plates[ud.blockedBy]) rattlePlate(plates[ud.blockedBy]);
+                showToast('🔒 Blocked! Detach outer part first.');
+                return;
+            }
+
+            // 6 Obstacle Checks
+            if (ud.obstacle.type === 'rusted') {
+                ud.obstacle.type = null;
+                ud.headMat.color.setHex(PALETTE[ud.colorKey].three);
+                ud.headMat.roughness = 0.24;
+                if (ud.badgeEl) { ud.badgeEl.remove(); ud.badgeEl = null; }
+                SFX.rust();
+                spawnConfetti(clientX, clientY, 12, ['#d97706', '#f59e0b', '#fbbf24']);
+                showToast('🛠 Rust scraped off! Tap again to unscrew.');
+                return;
+            }
+            if (ud.obstacle.type === 'ice') {
+                SFX.iceCrack();
+                shakeScrew(root);
+                showToast(`❄️ Frozen! Remove ${ud.obstacle.value} more screw(s) to thaw.`);
+                return;
+            }
+            if (ud.obstacle.type === 'lock') {
+                SFX.clink();
+                shakeScrew(root);
+                const keyScrew = screws.find(s => s.userData.idx === ud.obstacle.linkedIdx && !s.userData.removed);
+                if (keyScrew) {
+                    const p1 = screenPosOf3D(root.getWorldPosition(new THREE.Vector3()));
+                    const p2 = screenPosOf3D(keyScrew.getWorldPosition(new THREE.Vector3()));
+                    spawnGoldenBeam(p1.x, p1.y, p2.x, p2.y);
+                }
+                showToast('🔒 Padlocked! Unscrew the linked Golden Key first.');
+                return;
+            }
+            if (ud.obstacle.type === 'shutter' && ud.obstacle.closed) {
+                SFX.clink();
+                shakeScrew(root);
+                showToast('⚙️ Shutter CLOSED! Make another move to open it.');
+                return;
+            }
+            if (ud.obstacle.type === 'mystery') {
+                revealMystery(ud);
+                SFX.click();
+            }
+
+            extractScrew(root);
+        }
+
+        function revealMystery(ud) {
+            ud.obstacle.type = null;
+            ud.headMat.color.setHex(PALETTE[ud.colorKey].three);
+            ud.headMat.metalness = 0.26;
+            if (ud.badgeEl) { ud.badgeEl.remove(); ud.badgeEl = null; }
+        }
+
+        function shakeScrew(mesh) {
+            shakingScrews.push({ mesh, time: 0, basePos: mesh.userData.basePos.clone() });
+        }
+        function rattlePlate(plate) {
+            if (!plate || plate.detached) return;
+            rattlingPlates.push({ plate, time: 0 });
+        }
+
+        function screenPosOf3D(vec3) {
+            const v = vec3.clone().project(camera);
+            return {
+                x: (v.x * 0.5 + 0.5) * window.innerWidth,
+                y: (-v.y * 0.5 + 0.5) * window.innerHeight
+            };
+        }
+
+        function spawnFlyingScrew(startX, startY, endX, endY, hexColor, onDone) {
+            const el = document.createElement('div');
+            el.className = 'flying-screw';
+            el.style.backgroundColor = hexColor;
+            el.style.left = `${startX - 13}px`;
+            el.style.top = `${startY - 13}px`;
+            document.body.appendChild(el);
+
+            const dur = 330;
+            const t0 = performance.now();
+            const cx = (startX + endX) / 2;
+            const cy = Math.min(startY, endY) - 82;
+            function step(now) {
+                const t = Math.min(1, (now - t0) / dur);
+                const e = 1 - Math.pow(1 - t, 3);
+                const x = (1 - e) * (1 - e) * startX + 2 * (1 - e) * e * cx + e * e * endX;
+                const y = (1 - e) * (1 - e) * startY + 2 * (1 - e) * e * cy + e * e * endY;
+                el.style.left = `${x - 13}px`;
+                el.style.top = `${y - 13}px`;
+                el.style.transform = `scale(${1 + Math.sin(e * Math.PI) * 0.25}) rotate(${e * 360}deg)`;
+                if (t < 1) requestAnimationFrame(step);
+                else { el.remove(); if (onDone) onDone(); }
+            }
+            requestAnimationFrame(step);
+        }
+
+        function extractScrew(screwMesh) {
+            const ud = screwMesh.userData;
+            const colorKey = ud.colorKey;
+            const tbIdx = activeToolboxes.findIndex(tb => tb.unlocked && tb.colorKey === colorKey && tb.items < 3);
+
+            if (tbIdx === -1 && bufferItems.length >= bufferCapacity) {
+                SFX.warn();
+                showToast('⚠️ Buffer full! Match a color or use Broom.');
+                return;
+            }
+
+            // Defuse bomb bonus
+            if (ud.obstacle.type === 'bomb') {
+                SFX.defuse();
+                addCoins(15);
+                showToast('💣 Bomb Defused! +15 coins');
+            }
+            // Key unlocks linked Padlock
+            if (ud.obstacle.type === 'key') {
+                const lockScrew = screws.find(s => s.userData.idx === ud.obstacle.linkedIdx && !s.userData.removed);
+                if (lockScrew) {
+                    const p1 = screenPosOf3D(screwMesh.getWorldPosition(new THREE.Vector3()));
+                    const p2 = screenPosOf3D(lockScrew.getWorldPosition(new THREE.Vector3()));
+                    spawnGoldenBeam(p1.x, p1.y, p2.x, p2.y);
+                    lockScrew.userData.obstacle.type = null;
+                    if (lockScrew.userData.badgeEl) { lockScrew.userData.badgeEl.remove(); lockScrew.userData.badgeEl = null; }
+                    SFX.unlock();
+                    showToast('🔑 Padlock Unlocked!');
+                }
+            }
+
+            // Record for Undo booster (if going to buffer or active toolbox)
+            undoStack.push({
+                screwMesh,
+                colorKey,
+                toBuffer: tbIdx === -1,
+                tbIdx
+            });
+            if (undoStack.length > 5) undoStack.shift();
+
+            ud.removed = true;
+            if (ud.badgeEl) { ud.badgeEl.remove(); ud.badgeEl = null; }
+            SFX.unscrew();
+
+            onValidMove();
+
+            // Detach parent plate if last screw
+            if (ud.plateId !== null && plates[ud.plateId]) {
+                const p = plates[ud.plateId];
+                p.screwIds.delete(ud.idx);
+                if (p.screwIds.size === 0 && !p.detached) detachPlate(p);
+            }
+
+            const screenStart = screenPosOf3D(screwMesh.getWorldPosition(new THREE.Vector3()));
+            animatingScrews.push({
+                mesh: screwMesh,
+                normal: ud.normal.clone(),
+                progress: 0,
+                onComplete: () => {
+                    modelGroup.remove(screwMesh);
+                    routeScrew(colorKey, screenStart, tbIdx);
+                }
+            });
+        }
+
+        function onValidMove() {
+            if (diffIdx > 0) {
+                movesLeft = Math.max(0, movesLeft - 1);
+                renderHardStats();
+                if (movesLeft === 0 && clearedScrews + 1 < totalScrews) {
+                    setTimeout(() => { if (!gameOver) triggerFail('Out of Moves!', 'Move limit reached.'); }, 450);
+                }
+            }
+
+            let shutterToggled = false;
+            for (const s of screws) {
+                const ud = s.userData;
+                if (ud.removed) continue;
+                if (ud.obstacle.type === 'ice') {
+                    ud.obstacle.value--;
+                    if (ud.obstacle.value <= 0) {
+                        ud.obstacle.type = null;
+                        if (ud.overlayMesh) { s.remove(ud.overlayMesh); ud.overlayMesh = null; }
+                        if (ud.badgeEl) { ud.badgeEl.remove(); ud.badgeEl = null; }
+                        SFX.iceCrack();
+                    }
+                } else if (ud.obstacle.type === 'bomb') {
+                    ud.obstacle.value--;
+                    if (ud.obstacle.value <= 3 && ud.obstacle.value > 0) SFX.tick();
+                    if (ud.obstacle.value <= 0) {
+                        triggerFail('Bomb Exploded!', 'A countdown bomb screw hit 0.');
+                        return;
+                    }
+                } else if (ud.obstacle.type === 'shutter') {
+                    ud.obstacle.closed = !ud.obstacle.closed;
+                    if (ud.overlayMesh) ud.overlayMesh.visible = ud.obstacle.closed;
+                    shutterToggled = true;
+                }
+            }
+            if (shutterToggled) SFX.shutter();
+        }
+
+        function detachPlate(plate) {
+            plate.detached = true;
+            SFX.plateDrop();
+            fallingPlates.push({
+                mesh: plate.mesh,
+                vy: 0.06,
+                vx: (Math.random() - 0.5) * 0.09,
+                vz: (Math.random() - 0.5) * 0.09,
+                rx: (Math.random() - 0.5) * 0.15,
+                ry: (Math.random() - 0.5) * 0.15,
+                life: 1.0
+            });
+            screws.forEach(s => {
+                if (s.userData.blockedBy === plate.id) {
+                    s.userData.blockedBy = null;
+                    if (s.userData.obstacle.type === 'mystery') revealMystery(s.userData);
+                }
+            });
+            score += 45;
+            showToast('✨ Plate Detached! Inner screws exposed!');
+        }
+
+        function routeScrew(colorKey, startPos, tbIdx) {
+            clearedScrews++;
+            const now = performance.now();
+            if (now - lastMatchTime < 2600 && tbIdx !== -1) combo++;
+            else combo = tbIdx !== -1 ? 1 : 0;
+            lastMatchTime = now;
+
+            document.body.classList.toggle('fever-active', combo >= 4);
+
+            if (tbIdx !== -1) {
+                const tbEl = document.getElementById(`tb-${tbIdx}`);
+                const rect = tbEl ? tbEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 90, width: 80, height: 70 };
+                spawnFlyingScrew(startPos.x, startPos.y, rect.left + rect.width / 2, rect.top + rect.height / 2, PALETTE[colorKey].hex, () => {
+                    SFX.matchNote(combo);
+                    score += 10 * Math.max(1, combo);
+                    if (combo >= 2) {
+                        const label = combo >= 4 ? `🔥 FEVER x${combo}!` : `${combo}x COMBO!`;
+                        showComboPop(rect.left + rect.width / 2, rect.top + 28, label);
+                    }
+                    activeToolboxes[tbIdx].items++;
+                    renderAllHUD();
+                    if (activeToolboxes[tbIdx].items >= 3) completeToolbox(tbIdx);
+                    else checkWin();
+                });
+            } else {
+                const bRow = document.getElementById('buffer-row');
+                const rect = bRow.getBoundingClientRect();
+                spawnFlyingScrew(startPos.x, startPos.y, rect.left + rect.width / 2, rect.top + rect.height / 2, PALETTE[colorKey].hex, () => {
+                    SFX.click();
+                    bufferItems.push(colorKey);
+                    renderAllHUD();
+                    if (bufferItems.length >= bufferCapacity - 1) SFX.heartbeat();
+                    checkFail();
+                });
+            }
+        }
+
+        function completeToolbox(tbIdx) {
+            const tbEl = document.getElementById(`tb-${tbIdx}`);
+            if (tbEl) {
+                tbEl.classList.add('lid-closed');
+                setTimeout(() => tbEl.classList.add('snapping'), 160);
+                const r = tbEl.getBoundingClientRect();
+                spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 28);
+            }
+            SFX.boxClear();
+            score += 60 * (combo >= 4 ? 2 : 1);
+            addCoins(combo >= 4 ? 20 : 12);
+            undoStack = []; // Cannot undo past a completed toolbox
+
+            setTimeout(() => {
+                activeToolboxes[tbIdx].colorKey = toolboxQueue.shift() || null;
+                activeToolboxes[tbIdx].items = 0;
+                renderAllHUD();
+                smartAutoTransfer(tbIdx);
+                checkWin();
+            }, 340);
+        }
+
+        function smartAutoTransfer(tbIdx) {
+            const tb = activeToolboxes[tbIdx];
+            if (!tb || !tb.unlocked || !tb.colorKey) return;
+            let transferred = 0;
+            for (let i = bufferItems.length - 1; i >= 0; i--) {
+                if (tb.items >= 3) break;
+                if (bufferItems[i] === tb.colorKey) {
+                    bufferItems.splice(i, 1);
+                    tb.items++;
+                    transferred++;
+                    score += 15;
+                }
+            }
+            if (transferred > 0) {
+                SFX.matchNote(transferred + 2);
+                renderAllHUD();
+                if (tb.items >= 3) completeToolbox(tbIdx);
+            }
+        }
+
+        /* =========================================================
+           4 BOOSTERS: +1 HOLE, HAMMER SMASH, BROOM SWEEP, UNDO
+        ========================================================= */
+        function addCoins(amount) {
+            saveData.coins += amount;
+            persistSave();
+            const pill = document.getElementById('coin-pill');
+            pill.classList.remove('coin-pop');
+            void pill.offsetWidth;
+            pill.classList.add('coin-pop');
+            document.getElementById('coin-count').innerText = saveData.coins;
+        }
+
+        function unlockToolboxSlot(idx) {
+            const tb = activeToolboxes[idx];
+            if (!tb || tb.unlocked) return;
+            if (saveData.coins < tb.cost) { SFX.warn(); showToast(`Need ${tb.cost} coins!`); return; }
+            addCoins(-tb.cost);
+            tb.unlocked = true;
+            tb.colorKey = toolboxQueue.shift() || null;
+            tb.items = 0;
+            SFX.boxClear();
+            renderAllHUD();
+            smartAutoTransfer(idx);
+            showToast('Extra Toolbox Unlocked!');
+        }
+
+        function useHoleBooster() {
+            if (bufferCapacity >= 7) { showToast('Max 7 buffer holes reached!'); return; }
+            if (boosters.hole > 0) boosters.hole--;
+            else if (saveData.coins >= 60) addCoins(-60);
+            else { SFX.warn(); showToast('Need 60 coins!'); return; }
+            bufferCapacity++;
+            SFX.click();
+            renderAllHUD();
+            showToast('Added +1 Buffer Hole!');
+        }
+
+        function toggleHammerBooster() {
+            if (boosters.hammer <= 0 && saveData.coins < 50) { SFX.warn(); showToast('Need 50 coins!'); return; }
+            hammerActive = !hammerActive;
+            document.getElementById('btn-hammer').classList.toggle('active-mode', hammerActive);
+            document.getElementById('hammer-banner').classList.toggle('hidden', !hammerActive);
+            SFX.click();
+        }
+
+        function consumeHammer() {
+            hammerActive = false;
+            document.getElementById('hammer-banner').classList.add('hidden');
+            document.getElementById('btn-hammer').classList.remove('active-mode');
+            if (boosters.hammer > 0) boosters.hammer--;
+            else addCoins(-50);
+        }
+
+        function shatterPlateWithHammer(plate, x, y) {
+            consumeHammer();
+            SFX.smash();
+            spawnConfetti(x, y, 30);
+            detachPlate(plate);
+            renderAllHUD();
+        }
+
+        function smashScrew(screwMesh, x, y) {
+            consumeHammer();
+            const ud = screwMesh.userData;
+            ud.removed = true;
+            if (ud.badgeEl) { ud.badgeEl.remove(); ud.badgeEl = null; }
+            if (ud.plateId !== null && plates[ud.plateId]) {
+                const p = plates[ud.plateId];
+                p.screwIds.delete(ud.idx);
+                if (p.screwIds.size === 0 && !p.detached) detachPlate(p);
+            }
+            SFX.smash();
+            spawnConfetti(x, y, 22, [PALETTE[ud.colorKey].hex, '#fff', '#fbbf24']);
+            modelGroup.remove(screwMesh);
+            clearedScrews++;
+            score += 30;
+            renderAllHUD();
+            checkWin();
+        }
+
+        function useBroomBooster() {
+            if (bufferItems.length === 0) { showToast('Buffer tray is empty!'); return; }
+            if (boosters.broom > 0) boosters.broom--;
+            else if (saveData.coins >= 70) addCoins(-70);
+            else { SFX.warn(); showToast('Need 70 coins!'); return; }
+            clearBufferTray(2);
+        }
+
+        function clearBufferTray(limit = 99) {
+            const removed = Math.min(limit, bufferItems.length);
+            bufferItems.splice(0, removed);
+            const r = document.getElementById('buffer-row').getBoundingClientRect();
+            spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 24);
+            SFX.boxClear();
+            renderAllHUD();
+            showToast(`🧹 Swept ${removed} screw(s) from buffer!`);
+        }
+
+        function useUndoBooster() {
+            if (undoStack.length === 0) { showToast('Nothing to undo!'); return; }
+            if (boosters.undo > 0) boosters.undo--;
+            else if (saveData.coins >= 40) addCoins(-40);
+            else { SFX.warn(); showToast('Need 40 coins!'); return; }
+
+            const last = undoStack.pop();
+            if (last.toBuffer) {
+                const bi = bufferItems.lastIndexOf(last.colorKey);
+                if (bi !== -1) bufferItems.splice(bi, 1);
+            } else if (activeToolboxes[last.tbIdx] && activeToolboxes[last.tbIdx].items > 0) {
+                activeToolboxes[last.tbIdx].items--;
+            }
+            const s = last.screwMesh;
+            s.userData.removed = false;
+            s.position.copy(s.userData.basePos);
+            modelGroup.add(s);
+            clearedScrews = Math.max(0, clearedScrews - 1);
+            if (diffIdx > 0) movesLeft++;
+            SFX.click();
+            renderAllHUD();
+            showToast('↩️ Undid last screw!');
+        }
+
+        /* =========================================================
+           WIN / FAIL & MODALS
+        ========================================================= */
+        function checkWin() {
+            if (gameOver) return;
+            if (clearedScrews >= totalScrews && totalScrews > 0) {
+                gameOver = true;
+                clearInterval(timerInterval);
+                document.body.classList.remove('fever-active');
+                const stars = diffIdx === 0 ? 3 : (movesLeft >= 8 ? 3 : 2);
+                saveData.stars[currentLevelIdx] = Math.max(saveData.stars[currentLevelIdx] || 0, stars);
+                saveData.highScores[currentLevelIdx] = Math.max(saveData.highScores[currentLevelIdx] || 0, score);
+                const reward = (diffIdx === 2 ? 150 : diffIdx === 1 ? 110 : 75) + currentLevelIdx * 20;
+                addCoins(reward);
+                SFX.win();
+                spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 70);
+
+                document.getElementById('win-stars').innerHTML = Array.from({ length: 3 }, (_, i) =>
+                    `<i class="fa-solid fa-star ${i < stars ? 'text-amber-400' : 'text-slate-300'}"></i>`
+                ).join('');
+                document.getElementById('win-score').innerText = score;
+                document.getElementById('win-coins').innerText = reward;
+                document.getElementById('win-title').innerText = `${LEVELS[currentLevelIdx].name} Cleared!`;
+                openModal('win-modal');
+                renderAllHUD();
+            }
+        }
+
+        function checkFail() {
+            if (bufferItems.length >= bufferCapacity) {
+                const canMatch = activeToolboxes.some(tb => tb.unlocked && tb.colorKey && bufferItems.includes(tb.colorKey));
+                if (!canMatch) triggerFail('Out of Space!', 'All buffer holding holes are full.');
+            }
+        }
+
+        function triggerFail(title, reason) {
+            if (gameOver) return;
+            gameOver = true;
+            clearInterval(timerInterval);
+            SFX.warn();
+            document.getElementById('fail-title').innerText = title;
+            document.getElementById('fail-reason').innerText = reason;
+            document.getElementById('revive-btn').classList.toggle('hidden', title !== 'Out of Space!');
+            openModal('fail-modal');
+        }
+
+        function reviveWithCoins() {
+            if (saveData.coins < 50) { showToast('Need 50 coins!'); return; }
+            addCoins(-50);
+            gameOver = false;
+            closeModal('fail-modal');
+            clearBufferTray(99);
+            if (diffIdx > 0) startHardTimer();
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function openPauseModal() {
+            SFX.click();
+            const grid = document.getElementById('level-select-grid');
+            grid.innerHTML = '';
+            LEVELS.forEach((lvl, i) => {
+                const b = document.createElement('button');
+                const st = saveData.stars[i] || 0;
+                b.className = `py-1.5 rounded-lg font-bold text-xs border-2 flex flex-col items-center ${i === currentLevelIdx ? 'bg-amber-400 border-amber-600 text-amber-950' : 'bg-purple-100 border-purple-200 text-purple-900'}`;
+                b.innerHTML = `<span>${lvl.icon} ${lvl.id}</span><span class="text-[9px] text-amber-500">${'★'.repeat(st)}</span>`;
+                b.onclick = () => { closeModal('pause-modal'); loadLevel(i); };
+                grid.appendChild(b);
+            });
+            openModal('pause-modal');
+        }
+        function openGuideModal() { SFX.click(); openModal('guide-modal'); }
+        function restartCurrentLevel() {
+            ['pause-modal', 'win-modal', 'fail-modal'].forEach(closeModal);
+            loadLevel(currentLevelIdx);
+        }
+        function goNextLevel() {
+            closeModal('win-modal');
+            loadLevel((currentLevelIdx + 1) % LEVELS.length);
+        }
+        function toggleMute() {
+            SFX.muted = !SFX.muted;
+            document.getElementById('sound-btn').innerHTML = SFX.muted
+                ? '<i class="fa-solid fa-volume-xmark text-rose-300"></i>'
+                : '<i class="fa-solid fa-volume-high"></i>';
+        }
+
+        /* =========================================================
+           HUD RENDERING
+        ========================================================= */
+        function renderHardStats() {
+            document.getElementById('moves-left').innerText = movesLeft;
+            const mm = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const ss = String(timeLeft % 60).padStart(2, '0');
+            document.getElementById('timer-left').innerText = `${mm}:${ss}`;
+        }
+
+        function renderAllHUD() {
+            document.getElementById('coin-count').innerText = saveData.coins;
+            document.getElementById('screw-counter').innerText = `${clearedScrews}/${totalScrews}`;
+            document.getElementById('badge-hole').innerText = boosters.hole;
+            document.getElementById('badge-hammer').innerText = boosters.hammer;
+            document.getElementById('badge-broom').innerText = boosters.broom;
+            document.getElementById('badge-undo').innerText = boosters.undo;
+            renderHardStats();
+
+            const cp = document.getElementById('combo-pill');
+            cp.textContent = combo >= 4 ? `🔥 FEVER x${combo}` : combo >= 2 ? `⚡ x${combo}` : `${score} pts`;
+
+            for (let k = 0; k < 3; k++) {
+                const dot = document.getElementById(`next-dot-${k}`);
+                const ck = toolboxQueue[k];
+                dot.style.backgroundColor = ck ? PALETTE[ck].hex : 'transparent';
+                dot.style.visibility = ck ? 'visible' : 'hidden';
+            }
+
+            // Level icons & stars
+            const iconsEl = document.getElementById('level-icons');
+            const dotsEl = document.getElementById('level-dots');
+            iconsEl.innerHTML = '';
+            dotsEl.innerHTML = '';
+            LEVELS.forEach((lvl, i) => {
+                const isActive = i === currentLevelIdx;
+                const st = saveData.stars[i] || 0;
+                const s = document.createElement('span');
+                s.className = `transition-transform ${isActive ? 'scale-125 drop-shadow-[0_0_8px_rgba(255,255,255,0.95)]' : 'opacity-80'}`;
+                s.textContent = lvl.icon;
+                iconsEl.appendChild(s);
+
+                const dot = document.createElement('div');
+                dot.className = `w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold border-2 border-white shadow ${
+                    isActive ? 'bg-amber-400 text-amber-950 scale-110' : st > 0 ? 'bg-lime-500 text-white' : 'bg-slate-400/80 text-white'
+                }`;
+                dot.textContent = lvl.id;
+                dotsEl.appendChild(dot);
+                if (i < LEVELS.length - 1) {
+                    const bar = document.createElement('div');
+                    bar.className = `flex-1 h-1 ${st > 0 ? 'bg-lime-400' : 'bg-white/30'}`;
+                    dotsEl.appendChild(bar);
+                }
+            });
+
+            // 4 Bear-Eared Toolboxes
+            const tbRow = document.getElementById('toolbox-row');
+            tbRow.innerHTML = '';
+            activeToolboxes.forEach((tb, idx) => {
+                if (!tb.unlocked) {
+                    const locked = document.createElement('button');
+                    locked.className = 'interactive toolbox-card bg-slate-400/85 border-2 border-white/50 flex flex-col items-center justify-center text-white active:scale-95';
+                    locked.style.color = '#94a3b8';
+                    locked.onclick = () => unlockToolboxSlot(idx);
+                    locked.innerHTML = `
+                        <div class="toolbox-ear left bg-slate-400"></div>
+                        <div class="toolbox-ear right bg-slate-400"></div>
+                        <div class="toolbox-handle"></div>
+                        <i class="fa-solid fa-lock text-sm text-white/90 mb-0.5"></i>
+                        <span class="text-[10px] font-bold bg-amber-400 text-amber-950 px-1.5 rounded-full shadow">${tb.cost} <i class="fa-solid fa-coins"></i></span>
+                    `;
+                    tbRow.appendChild(locked);
+                } else {
+                    const hex = tb.colorKey ? PALETTE[tb.colorKey].hex : '#94a3b8';
+                    const card = document.createElement('div');
+                    card.id = `tb-${idx}`;
+                    card.className = 'toolbox-card interactive';
+                    card.style.backgroundColor = hex;
+                    card.style.color = hex;
+                    let holes = '';
+                    for (let h = 0; h < 3; h++) {
+                        const f = h < tb.items;
+                        holes += `<div class="tb-hole ${f ? 'filled' : ''}" style="${f ? `background:${hex}` : ''}"></div>`;
+                    }
+                    card.innerHTML = `
+                        <div class="toolbox-ear left" style="background:${hex}"></div>
+                        <div class="toolbox-ear right" style="background:${hex}"></div>
+                        <div class="toolbox-handle"></div>
+                        <div class="toolbox-lid"></div>
+                        <div class="toolbox-inner">${tb.colorKey ? holes : '<i class="fa-solid fa-check text-emerald-500 text-lg"></i>'}</div>
+                    `;
+                    tbRow.appendChild(card);
+                }
+            });
+
+            // Buffer Holes
+            const bRow = document.getElementById('buffer-row');
+            bRow.innerHTML = '';
+            const danger = bufferItems.length >= bufferCapacity - 1;
+            for (let i = 0; i < bufferCapacity; i++) {
+                const hole = document.createElement('div');
+                hole.className = `buffer-hole ${danger && i >= bufferItems.length ? 'danger' : ''}`;
+                if (i < bufferItems.length) {
+                    const sc = document.createElement('div');
+                    sc.className = 'buffer-screw';
+                    sc.style.backgroundColor = PALETTE[bufferItems[i]].hex;
+                    hole.appendChild(sc);
+                }
+                bRow.appendChild(hole);
+            }
+        }
+
+        function showComboPop(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'combo-pop text-amber-300 text-base sm:text-lg';
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 920);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.opacity = '1';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.style.opacity = '0', 2200);
+        }
+
+        /* =========================================================
+           MAIN ANIMATION LOOP
+        ========================================================= */
+        const tmpVec = new THREE.Vector3();
+        function updateObstacleBadges() {
+            for (const s of screws) {
+                const ud = s.userData;
+                if (!ud.badgeEl || ud.removed) continue;
+                s.getWorldPosition(tmpVec);
+                const p = tmpVec.clone().project(camera);
+                if (p.z > 1 || p.z < -1) { ud.badgeEl.style.opacity = '0'; continue; }
+                ud.badgeEl.style.opacity = isScrewBlocked(ud) ? '0.42' : '1';
+                ud.badgeEl.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
+                ud.badgeEl.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight - 14}px`;
+
+                const t = ud.obstacle.type;
+                if (t === 'mystery') ud.badgeEl.textContent = '?';
+                else if (t === 'ice') ud.badgeEl.textContent = `❄${ud.obstacle.value}`;
+                else if (t === 'bomb') ud.badgeEl.textContent = `💣${ud.obstacle.value}`;
+                else if (t === 'rusted') ud.badgeEl.textContent = '🛠';
+                else if (t === 'key') ud.badgeEl.textContent = '🔑';
+                else if (t === 'lock') ud.badgeEl.textContent = '🔒';
+                else if (t === 'shutter') {
+                    ud.badgeEl.className = `screw-badge ${ud.obstacle.closed ? 'shutter-closed' : 'shutter-open'}`;
+                    ud.badgeEl.textContent = ud.obstacle.closed ? '✖' : '✔';
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            modelGroup.rotation.y += (targetRot.y - modelGroup.rotation.y) * 0.14;
+            modelGroup.rotation.x += (targetRot.x - modelGroup.rotation.x) * 0.14;
+            camera.position.z += (targetZoom - camera.position.z) * 0.14;
+
+            for (let i = animatingScrews.length - 1; i >= 0; i--) {
+                const a = animatingScrews[i];
+                a.progress += 0.095;
+                a.mesh.position.addScaledVector(a.normal, 0.05);
+                a.mesh.rotateZ(0.45);
+                if (a.progress >= 1) {
+                    animatingScrews.splice(i, 1);
+                    a.onComplete();
+                }
+            }
+
+            for (let i = shakingScrews.length - 1; i >= 0; i--) {
+                const sh = shakingScrews[i];
+                sh.time += 0.28;
+                const amt = Math.sin(sh.time * 9) * 0.06 * Math.max(0, 1 - sh.time / 1.8);
+                sh.mesh.position.x = sh.basePos.x + amt;
+                if (sh.time >= 1.8) {
+                    sh.mesh.position.copy(sh.basePos);
+                    shakingScrews.splice(i, 1);
+                }
+            }
+
+            for (let i = rattlingPlates.length - 1; i >= 0; i--) {
+                const rp = rattlingPlates[i];
+                rp.time += 0.3;
+                const amt = Math.sin(rp.time * 12) * 0.04 * Math.max(0, 1 - rp.time / 1.6);
+                rp.plate.mesh.position.x = rp.plate.basePos.x + amt;
+                if (rp.time >= 1.6) {
+                    rp.plate.mesh.position.copy(rp.plate.basePos);
+                    rattlingPlates.splice(i, 1);
+                }
+            }
+
+            for (let i = fallingPlates.length - 1; i >= 0; i--) {
+                const fp = fallingPlates[i];
+                fp.vy -= 0.012;
+                fp.mesh.position.x += fp.vx;
+                fp.mesh.position.y += fp.vy;
+                fp.mesh.position.z += fp.vz;
+                fp.mesh.rotation.x += fp.rx;
+                fp.mesh.rotation.y += fp.ry;
+                fp.life -= 0.016;
+                if (fp.life <= 0) {
+                    modelGroup.remove(fp.mesh);
+                    fallingPlates.splice(i, 1);
+                }
+            }
+
+            updateObstacleBadges();
+            update2DCanvas();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = initThree;
+    </script>
+</body>
+</html>

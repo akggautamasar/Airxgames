@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>DON'T PRESS — Mind-Trick Button Game</title>
+  <style>
+    :root {
+      --bg-dark: #040d05;
+      --panel-top: #0c2a10;
+      --panel-mid: #081e0b;
+      --panel-bot: #041006;
+      --accent: #22d63b;
+      --accent-bright: #5cff72;
+      --accent-dim: #0d3a14;
+      --accent-glow: rgba(34, 214, 59, 0.45);
+      --bezel-outer: #080a08;
+      --bezel-inner: #111511;
+      --btn-top: #103816;
+      --btn-bot: #061c09;
+      --btn-idle: #050a05;
+      --text-main: #f2fff4;
+      --text-muted: #7cb885;
+      --danger: #ff2222;
+      --danger-glow: rgba(255, 34, 34, 0.55);
+      --transition-theme: 0.25s ease;
+    }
+
+    body.state-fail {
+      --bg-dark: #140202;
+      --panel-top: #3a0808;
+      --panel-mid: #240404;
+      --panel-bot: #120202;
+      --accent: #ff2424;
+      --accent-bright: #ff6b6b;
+      --accent-dim: #440808;
+      --accent-glow: rgba(255, 36, 36, 0.6);
+      --btn-top: #4d0a0a;
+      --btn-bot: #240303;
+      --text-muted: #e88a8a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    /* Industrial Metal Console Backdrop */
+    .console-room {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 48%, var(--panel-top) 0%, var(--panel-mid) 45%, var(--panel-bot) 100%);
+      transition: background var(--transition-theme);
+      overflow: hidden;
+    }
+
+    /* Subtle metallic panel seams */
+    .console-room::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.35) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
+      background-size: 280px 280px, 280px 280px, 100% 100%;
+      background-position: center center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Decorative industrial bolts around the console */
+    .panel-bolts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bolt {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2a4a2e 0%, #0d1f10 55%, #030904 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(120, 255, 140, 0.25);
+      transition: background var(--transition-theme);
+    }
+
+    body.state-fail .bolt {
+      background: radial-gradient(circle at 35% 30%, #6a2222 0%, #2a0808 55%, #0d0202 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 120, 120, 0.25);
+    }
+
+    .bolt-tl { top: 18%; left: 10%; }
+    .bolt-tr { top: 18%; right: 10%; }
+    .bolt-ml { top: 50%; left: 6%; transform: translateY(-50%); }
+    .bolt-mr { top: 50%; right: 6%; transform: translateY(-50%); }
+    .bolt-bl { bottom: 18%; left: 10%; }
+    .bolt-br { bottom: 18%; right: 10%; }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(14px, env(safe-area-inset-top)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: rgba(5, 14, 7, 0.78);
+      border: 1px solid rgba(34, 214, 59, 0.28);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: border-color var(--transition-theme);
+    }
+
+    body.state-fail .hud-pill {
+      border-color: rgba(255, 36, 36, 0.4);
+    }
+
+    .hud-pill .label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hud-btn {
+      background: rgba(5, 14, 7, 0.78);
+      border: 1px solid rgba(34, 214, 59, 0.3);
+      color: var(--text-main);
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.2s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(20, 56, 26, 0.9);
+      border-color: var(--accent);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.icon-only {
+      width: 36px;
+      padding: 0;
+    }
+
+    /* Main Stage Container for Trapdoor Drop / Shake */
+    .stage-wrapper {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 16px;
+      transition: transform 0.85s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.7s ease;
+    }
+
+    .stage-wrapper.shake {
+      animation: screenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .stage-wrapper.trapdoor-drop {
+      transform: perspective(700px) rotateX(28deg) translateY(160px) scale(0.76);
+      opacity: 0.2;
+    }
+
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0) rotate(-0.6deg); }
+      20%, 80% { transform: translate3d(6px, -3px, 0) rotate(0.8deg); }
+      30%, 50%, 70% { transform: translate3d(-8px, 4px, 0) rotate(-1deg); }
+      40%, 60% { transform: translate3d(8px, -2px, 0) rotate(1deg); }
+    }
+
+    /* Circular Machine Housing */
+    .machine-housing {
+      position: relative;
+      width: min(88vw, 72vh, 470px);
+      height: min(88vw, 72vh, 470px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.88));
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .seg-bar {
+      fill: #09130a;
+      stroke: #030703;
+      stroke-width: 1.5;
+      transition: fill 0.06s linear, filter 0.08s linear;
+    }
+
+    .seg-bar.lit {
+      fill: var(--accent);
+      filter: drop-shadow(0 0 5px var(--accent-glow));
+    }
+
+    .seg-bar.lit-pulse {
+      fill: var(--accent-bright);
+    }
+
+    /* Center Interactive Push Button */
+    .main-button {
+      position: relative;
+      width: 56%;
+      height: 56%;
+      border-radius: 50%;
+      border: 3px solid #040804;
+      background: radial-gradient(circle at 50% 35%, var(--btn-top) 0%, var(--btn-bot) 78%, #020803 100%);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.9),
+        0 0 0 4px #0b120b,
+        inset 0 6px 14px rgba(0, 0, 0, 0.55),
+        inset 0 -8px 18px rgba(45, 255, 85, 0.16);
+      cursor: pointer;
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      color: var(--text-main);
+      transition:
+        transform 0.065s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.08s ease,
+        background 0.14s ease;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .main-button.idle-dark {
+      background: radial-gradient(circle at 50% 45%, #070e07 0%, #020502 85%);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.95),
+        0 0 0 4px #080d08,
+        inset 0 8px 20px rgba(0, 0, 0, 0.85),
+        inset 0 -3px 10px rgba(34, 214, 59, 0.12);
+    }
+
+    body.state-fail .main-button {
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.9),
+        0 0 0 4px #1d0505,
+        inset 0 6px 14px rgba(0, 0, 0, 0.55),
+        inset 0 -8px 20px rgba(255, 60, 60, 0.35);
+    }
+
+    /* Crescent inner rim highlight matching the video */
+    .button-crescent {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border-bottom: 2.5px solid rgba(130, 255, 150, 0.42);
+      border-left: 1px solid transparent;
+      border-right: 1px solid transparent;
+      border-top: 1px solid transparent;
+      pointer-events: none;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    body.state-fail .button-crescent {
+      border-bottom-color: rgba(255, 130, 130, 0.5);
+    }
+
+    .main-button.pressed {
+      transform: scale(0.935) translateY(3px);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 0 4px #080d08,
+        inset 0 12px 24px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px var(--accent-glow);
+    }
+
+    /* Press flash feedback ring */
+    .press-ripple {
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      border: 3px solid var(--accent-bright);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .press-ripple.pop {
+      animation: ripplePop 0.26s ease-out forwards;
+    }
+
+    @keyframes ripplePop {
+      0% { transform: scale(0.86); opacity: 0.85; }
+      100% { transform: scale(1.06); opacity: 0; }
+    }
+
+    /* Prompt Text & Graphics inside the Button */
+    .prompt-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .prompt-text {
+      font-size: clamp(13px, 3.6vw, 20px);
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      line-height: 1.24;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      max-width: 92%;
+      word-wrap: break-word;
+    }
+
+    .prompt-text.compact {
+      font-size: clamp(11px, 2.8vw, 15px);
+    }
+
+    .prompt-number {
+      font-size: clamp(24px, 7vw, 40px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 0 14px var(--accent-glow);
+      line-height: 1.05;
+    }
+
+    .prompt-graphic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .prompt-graphic svg {
+      max-width: 78%;
+      height: auto;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Clock Puzzle SVG inside the button */
+    .clock-overlay {
+      position: absolute;
+      inset: 5%;
+      width: 90%;
+      height: 90%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Hold progress indicator inside button */
+    .hold-badge {
+      position: absolute;
+      bottom: 16%;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .hold-badge.visible {
+      opacity: 1;
+    }
+
+    /* Bottom Status Hint */
+    .bottom-hint {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      z-index: 15;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      transition: opacity 0.25s ease;
+    }
+
+    /* Subtle Jumpscare Glitch Overlay (non-fatal, atmospheric) */
+    .spook-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.06s linear;
+    }
+
+    .spook-flash.active {
+      opacity: 0.96;
+    }
+
+    .spook-eyes {
+      display: flex;
+      gap: 44px;
+      transform: scale(1.1);
+    }
+
+    .spook-eye {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 28px #ff2222, 0 0 60px #ff2222;
+    }
+
+    /* Game Over Modal Card */
+    .gameover-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(12, 2, 2, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .gameover-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gameover-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #1b0606 0%, #0e0303 100%);
+      border: 1.5px solid rgba(255, 50, 50, 0.45);
+      border-radius: 20px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 30, 30, 0.2);
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .gameover-overlay.visible .gameover-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .go-skull {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      color: #ff3838;
+      filter: drop-shadow(0 0 12px rgba(255, 56, 56, 0.5));
+    }
+
+    .go-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #ff4545;
+      margin-bottom: 8px;
+    }
+
+    .go-reason {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f3d2d2;
+      background: rgba(255, 40, 40, 0.1);
+      border: 1px solid rgba(255, 60, 60, 0.22);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 18px;
+    }
+
+    .go-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .go-stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .go-stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .go-stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c98b8b;
+      margin-top: 2px;
+    }
+
+    .retry-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(180deg, #27e043 0%, #159e2b 100%);
+      color: #031706;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(34, 214, 59, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .retry-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .retry-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Rules / Info Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(2, 10, 4, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #0b220e 0%, #051107 100%);
+      border: 1px solid rgba(34, 214, 59, 0.35);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #d6f5db;
+    }
+
+    .modal-list li {
+      background: rgba(34, 214, 59, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 8px 11px;
+      border-radius: 6px;
+    }
+
+    /* Responsive adjustments for very short landscape screens */
+    @media (max-height: 520px) {
+      .machine-housing {
+        width: min(72vw, 76vh, 360px);
+        height: min(72vw, 76vh, 360px);
+      }
+      .bottom-hint {
+        font-size: 11px;
+        bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="console-room" id="consoleRoom">
+    <div class="panel-bolts" aria-hidden="true">
+      <div class="bolt bolt-tl"></div>
+      <div class="bolt bolt-tr"></div>
+      <div class="bolt bolt-ml"></div>
+      <div class="bolt bolt-mr"></div>
+      <div class="bolt bolt-bl"></div>
+      <div class="bolt bolt-br"></div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill"><span class="label">ROUND</span><span id="hudRound">00</span></div>
+        <div class="hud-pill"><span class="label">BEST</span><span id="hudBest">00</span></div>
+      </div>
+      <div class="hud-group">
+        <button class="hud-btn" id="btnHelp" type="button" aria-label="How to play">?</button>
+        <button class="hud-btn icon-only" id="btnSound" type="button" aria-label="Toggle sound" title="Toggle Sound">
+          <svg id="iconSoundOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Button Assembly -->
+    <main class="stage-wrapper" id="stageWrapper">
+      <div class="machine-housing">
+        <!-- SVG Bezel, Gear Notches, and 28-Segment Timer Ring -->
+        <svg class="ring-svg" id="ringSvg" viewBox="0 0 400 400" aria-hidden="true"></svg>
+
+        <!-- Interactive Physical Center Button -->
+        <button class="main-button" id="mainButton" type="button" aria-label="Game Button">
+          <div class="button-crescent" aria-hidden="true"></div>
+          <div class="press-ripple" id="pressRipple" aria-hidden="true"></div>
+          <div class="prompt-content" id="promptContent">
+            <div class="prompt-text">PRESS TO START</div>
+          </div>
+          <svg class="clock-overlay" id="clockOverlay" viewBox="0 0 200 200" style="display:none;" aria-hidden="true"></svg>
+          <div class="hold-badge" id="holdBadge">HOLDING...</div>
+        </button>
+      </div>
+    </main>
+
+    <div class="bottom-hint" id="bottomHint">Tap, click, or press SPACE — follow every rule</div>
+
+    <!-- Brief Spook Flash (only if player opts into jumpscares) -->
+    <div class="spook-flash" id="spookFlash" aria-hidden="true">
+      <div class="spook-eyes">
+        <div class="spook-eye"></div>
+        <div class="spook-eye"></div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="gameover-overlay" id="gameoverOverlay" role="dialog" aria-modal="true" aria-labelledby="goTitle">
+      <div class="gameover-card">
+        <svg class="go-skull" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+          <path d="M32 6C17.6 6 8 15.8 8 28.4c0 7.6 3.7 13.7 9.6 17.3V53c0 2.2 1.8 4 4 4h20.8c2.2 0 4-1.8 4-4v-7.3C52.3 42.1 56 36 56 28.4 56 15.8 46.4 6 32 6zm-9.5 27.5c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6zm9.5 6.8l-3.6-5.3h7.2L32 40.3zm9.5-6.8c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6zM24 53v-5h3v5h-3zm6.5 0v-5h3v5h-3zm6.5 0v-5h3v5h-3z"/>
+        </svg>
+        <h2 class="go-title" id="goTitle">GRAVE GOOF</h2>
+        <p class="go-reason" id="goReason">You missed the instruction.</p>
+        <div class="go-stats">
+          <div class="go-stat">
+            <div class="go-stat-val" id="goScore">0</div>
+            <div class="go-stat-lbl">Rounds Cleared</div>
+          </div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="goBest">0</div>
+            <div class="go-stat-lbl">Best Streak</div>
+          </div>
+        </div>
+        <button class="retry-btn" id="btnRetry" type="button">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="helpTitle">How To Play</h2>
+          <button class="modal-close" id="btnHelpClose" type="button" aria-label="Close">×</button>
+        </div>
+        <ul class="modal-list">
+          <li><strong>Follow the button:</strong> Tap, click, or hit <strong>Space / Enter</strong> according to each prompt before the green ring runs out.</li>
+          <li><strong>Watch for tricks:</strong> Read carefully (<em>"QUICKLY DON'T PRESS!!!"</em>, circles have 0 corners, math counts, press &amp; hold).</li>
+          <li><strong>Remember hidden rules:</strong> Rule cards like Rats, Even Cats, Spiders, and Remembered Numbers stay active for the rest of the run — do <em>not</em> press on a rule card itself.</li>
+          <li><strong>Clock puzzle:</strong> On <em>"WHAT TIME IS IT?"</em>, tap to rotate the hand until it points to the <strong>smiley face</strong>, avoiding every skull.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. SVG ICONS (Clean silhouettes matching the game)
+      ===================================================================== */
+      const ICONS = {
+        rat: `<svg width="78" height="44" viewBox="0 0 120 64" fill="#ffffff">
+          <path d="M98 44c6-1 13-5 16-12 1-2-1-4-3-2-3 5-8 8-14 9-1-9-9-19-25-21-7-1-15 1-22 4-5-6-13-9-18-5-3 2-3 6-1 8-7 2-14 6-20 11-2 2-1 5 2 5h10c-2 2-3 5-1 6h14c1-2 0-4-1-5h23c-1 2-1 4 1 5h14c2-1 1-4 0-5 8 0 15-1 21-3 2 1 3 3 4 5z"/>
+          <circle cx="29" cy="30" r="2.2" fill="#09240d"/>
+        </svg>`,
+
+        spider: `<svg width="64" height="60" viewBox="0 0 100 92" fill="#ffffff">
+          <ellipse cx="50" cy="30" rx="11" ry="13"/>
+          <circle cx="50" cy="52" r="14"/>
+          <g stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M40 42 L20 26 L10 10"/>
+            <path d="M38 48 L16 44 L6 34"/>
+            <path d="M38 55 L16 62 L8 76"/>
+            <path d="M42 61 L26 76 L20 88"/>
+            <path d="M60 42 L80 26 L90 10"/>
+            <path d="M62 48 L84 44 L94 34"/>
+            <path d="M62 55 L84 62 L92 76"/>
+            <path d="M58 61 L74 76 L80 88"/>
+          </g>
+        </svg>`,
+
+        catUnit: `<svg width="26" height="32" viewBox="0 0 40 48" fill="#ffffff">
+          <path d="M12 16 L10 6 L17 12 Q20 11 23 12 L30 6 L28 16 Q31 19 30 24 Q28 28 24 29 L26 42 L13 42 L15 29 Q11 28 10 24 Q9 19 12 16 Z"/>
+          <path d="M25 38 Q35 37 36 27 Q36 22 33 21" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>`,
+
+        triangle: `<svg width="68" height="62" viewBox="0 0 100 90" fill="#ffffff">
+          <polygon points="50,6 94,84 6,84"/>
+        </svg>`,
+
+        square: `<svg width="58" height="58" viewBox="0 0 90 90" fill="#ffffff">
+          <rect x="10" y="10" width="70" height="70" rx="2"/>
+        </svg>`,
+
+        pentagon: `<svg width="64" height="62" viewBox="0 0 100 96" fill="#ffffff">
+          <polygon points="50,6 95,38 78,90 22,90 5,38"/>
+        </svg>`,
+
+        circle: `<svg width="58" height="58" viewBox="0 0 90 90" fill="#ffffff">
+          <circle cx="45" cy="45" r="34"/>
+        </svg>`,
+
+        skull: `<svg width="54" height="54" viewBox="0 0 64 64" fill="#ffffff">
+          <path d="M32 6C17.6 6 8 15.8 8 28.4c0 7.6 3.7 13.7 9.6 17.3V53c0 2.2 1.8 4 4 4h20.8c2.2 0 4-1.8 4-4v-7.3C52.3 42.1 56 36 56 28.4 56 15.8 46.4 6 32 6zm-9.5 27.5c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6zm9.5 6.8l-3.6-5.3h7.2L32 40.3zm9.5-6.8c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6zM24 53v-5h3v5h-3zm6.5 0v-5h3v5h-3zm6.5 0v-5h3v5h-3z"/>
+        </svg>`
+      };
+
+      function renderCatsHtml(count) {
+        let html = '<div style="display:flex;align-items:flex-end;justify-content:center;gap:2px;flex-wrap:wrap;max-width:94%;">';
+        for (let i = 0; i < count; i++) {
+          html += ICONS.catUnit;
+        }
+        html += '</div>';
+        return html;
+      }
+
+      /* =====================================================================
+         2. PROCEDURAL WEB AUDIO ENGINE (Zero external files)
+      ===================================================================== */
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        droneOsc: null,
+        droneGain: null,
+
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.startAmbientDrone();
+        },
+
+        startAmbientDrone() {
+          if (!this.ctx || this.droneOsc) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const filter = this.ctx.createBiquadFilter();
+            osc.type = 'sawtooth';
+            osc.frequency.value = 55;
+            filter.type = 'lowpass';
+            filter.frequency.value = 130;
+            gain.gain.value = this.muted ? 0 : 0.032;
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            this.droneOsc = osc;
+            this.droneGain = gain;
+          } catch (e) {}
+        },
+
+        setMuted(val) {
+          this.muted = val;
+          if (this.droneGain && this.ctx) {
+            this.droneGain.gain.setTargetAtTime(val ? 0 : 0.032, this.ctx.currentTime, 0.08);
+          }
+        },
+
+        playChime() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        },
+
+        playClickDown() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(68, now + 0.045);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        },
+
+        playClickUp() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.03);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        },
+
+        playTick(urgent) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(urgent ? 980 : 720, now);
+          gain.gain.setValueAtTime(urgent ? 0.09 : 0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        },
+
+        playRelayOff() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.075);
+        },
+
+        playSpook() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [110, 117, 233].forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          });
+        },
+
+        playGraveGoof() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Harsh alarm buzzer
+          const osc1 = this.ctx.createOscillator();
+          const gain1 = this.ctx.createGain();
+          osc1.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(145, now);
+          osc1.frequency.linearRampToValueAtTime(92, now + 0.55);
+          gain1.gain.setValueAtTime(0.22, now);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc1.connect(gain1);
+          gain1.connect(this.ctx.destination);
+          osc1.start(now);
+          osc1.stop(now + 0.66);
+
+          // Trapdoor sub-bass drop
+          const osc2 = this.ctx.createOscillator();
+          const gain2 = this.ctx.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(120, now + 0.12);
+          osc2.frequency.exponentialRampToValueAtTime(28, now + 0.95);
+          gain2.gain.setValueAtTime(0.28, now + 0.12);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+          osc2.connect(gain2);
+          gain2.connect(this.ctx.destination);
+          osc2.start(now + 0.12);
+          osc2.stop(now + 1.02);
+        }
+      };
+
+      /* =====================================================================
+         3. BUILD THE 28-SEGMENT CIRCULAR BEZEL & TIMER RING
+      ===================================================================== */
+      const SEG_COUNT = 28;
+      const ringSvg = document.getElementById('ringSvg');
+      const segmentEls = [];
+
+      function buildRingSvg() {
+        const NS = 'http://www.w3.org/2000/svg';
+        const cx = 200, cy = 200;
+
+        // Outer gear/knurl notches around bezel
+        for (let i = 0; i < 16; i++) {
+          const angle = (i * 360) / 16;
+          const rect = document.createElementNS(NS, 'rect');
+          rect.setAttribute('x', cx - 7);
+          rect.setAttribute('y', 6);
+          rect.setAttribute('width', 14);
+          rect.setAttribute('height', 16);
+          rect.setAttribute('rx', 3);
+          rect.setAttribute('fill', '#050805');
+          rect.setAttribute('transform', `rotate(${angle} ${cx} ${cy})`);
+          ringSvg.appendChild(rect);
+        }
+
+        // Main black circular bezel base
+        const outerCircle = document.createElementNS(NS, 'circle');
+        outerCircle.setAttribute('cx', cx);
+        outerCircle.setAttribute('cy', cy);
+        outerCircle.setAttribute('r', 186);
+        outerCircle.setAttribute('fill', '#070b07');
+        outerCircle.setAttribute('stroke', '#182419');
+        outerCircle.setAttribute('stroke-width', '2.5');
+        ringSvg.appendChild(outerCircle);
+
+        // Recessed channel for LED segments
+        const channel = document.createElementNS(NS, 'circle');
+        channel.setAttribute('cx', cx);
+        channel.setAttribute('cy', cy);
+        channel.setAttribute('r', 150);
+        channel.setAttribute('fill', 'none');
+        channel.setAttribute('stroke', '#020402');
+        channel.setAttribute('stroke-width', '50');
+        ringSvg.appendChild(channel);
+
+        // 28 radial trapezoidal LED bars
+        const rInner = 127;
+        const rOuter = 174;
+        const step = (Math.PI * 2) / SEG_COUNT;
+        const gap = 0.032; // radians between segments
+
+        for (let i = 0; i < SEG_COUNT; i++) {
+          // Start at 12 o'clock (-PI/2) and go clockwise
+          const a0 = -Math.PI / 2 + i * step + gap;
+          const a1 = -Math.PI / 2 + (i + 1) * step - gap;
+
+          const x1 = cx + rOuter * Math.cos(a0);
+          const y1 = cy + rOuter * Math.sin(a0);
+          const x2 = cx + rOuter * Math.cos(a1);
+          const y2 = cy + rOuter * Math.sin(a1);
+          const x3 = cx + rInner * Math.cos(a1);
+          const y3 = cy + rInner * Math.sin(a1);
+          const x4 = cx + rInner * Math.cos(a0);
+          const y4 = cy + rInner * Math.sin(a0);
+
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute(
+            'd',
+            `M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} L ${x4.toFixed(2)} ${y4.toFixed(2)} Z`
+          );
+          path.setAttribute('class', 'seg-bar');
+          ringSvg.appendChild(path);
+          segmentEls.push(path);
+        }
+
+        // Inner bezel collar around the center button
+        const innerRing = document.createElementNS(NS, 'circle');
+        innerRing.setAttribute('cx', cx);
+        innerRing.setAttribute('cy', cy);
+        innerRing.setAttribute('r', 118);
+        innerRing.setAttribute('fill', '#040704');
+        innerRing.setAttribute('stroke', '#162417');
+        innerRing.setAttribute('stroke-width', '2');
+        ringSvg.appendChild(innerRing);
+      }
+
+      function updateRingSegments(fraction, mode) {
+        // mode: 'countdown' (depletes clockwise from 12 o'clock), 'all', 'none', 'fail'
+        if (mode === 'none') {
+          for (let i = 0; i < SEG_COUNT; i++) {
+            segmentEls[i].classList.remove('lit', 'lit-pulse');
+          }
+          return;
+        }
+        if (mode === 'all') {
+          for (let i = 0; i < SEG_COUNT; i++) {
+            segmentEls[i].classList.add('lit');
+            segmentEls[i].classList.remove('lit-pulse');
+          }
+          return;
+        }
+        if (mode === 'fail') {
+          // Alternating red warning segments
+          for (let i = 0; i < SEG_COUNT; i++) {
+            const on = Math.floor(i / 2) % 2 === 0;
+            segmentEls[i].classList.toggle('lit', on);
+            segmentEls[i].classList.remove('lit-pulse');
+          }
+          return;
+        }
+
+        // Countdown: depletes clockwise starting at index 0 (12 o'clock)
+        const litCount = Math.ceil(Math.max(0, Math.min(1, fraction)) * SEG_COUNT);
+        const startLitIndex = SEG_COUNT - litCount;
+        for (let i = 0; i < SEG_COUNT; i++) {
+          const isLit = i >= startLitIndex;
+          segmentEls[i].classList.toggle('lit', isLit);
+          segmentEls[i].classList.remove('lit-pulse');
+        }
+      }
+
+      /* =====================================================================
+         4. CLOCK PUZZLE RENDERER ("WHAT TIME IS IT?")
+      ===================================================================== */
+      const clockOverlay = document.getElementById('clockOverlay');
+
+      function renderClockFace(smileyHour, currentHour) {
+        const cx = 100, cy = 100, r = 74;
+        let svg = '';
+
+        // 12 hour markers: 11 mini skulls + 1 smiley face
+        for (let h = 0; h < 12; h++) {
+          const angle = -Math.PI / 2 + (h * Math.PI * 2) / 12;
+          const x = cx + r * Math.cos(angle);
+          const y = cy + r * Math.sin(angle);
+
+          if (h === smileyHour) {
+            // Smiley face icon
+            svg += `
+              <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})">
+                <circle r="10.5" fill="#ffffff"/>
+                <circle cx="-3.4" cy="-2.2" r="1.6" fill="#09240d"/>
+                <circle cx="3.4" cy="-2.2" r="1.6" fill="#09240d"/>
+                <path d="M -4.2 2.4 Q 0 6.2 4.2 2.4" fill="none" stroke="#09240d" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+            `;
+          } else {
+            // Mini skull icon
+            svg += `
+              <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})">
+                <circle cy="-1" r="8.8" fill="#ffffff"/>
+                <rect x="-5" y="4.2" width="10" height="5" rx="1.5" fill="#ffffff"/>
+                <circle cx="-3.1" cy="-1.5" r="2" fill="#09240d"/>
+                <circle cx="3.1" cy="-1.5" r="2" fill="#09240d"/>
+                <line x1="-2" y1="6.5" x2="-2" y2="9.2" stroke="#09240d" stroke-width="1.2"/>
+                <line x1="2" y1="6.5" x2="2" y2="9.2" stroke="#09240d" stroke-width="1.2"/>
+              </g>
+            `;
+          }
+        }
+
+        // Center text "WHAT TIME IS IT?"
+        svg += `<text x="100" y="103" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" letter-spacing="0.06em" style="text-shadow:0 1px 4px rgba(0,0,0,0.8)">WHAT TIME IS IT?</text>`;
+
+        // Clock hand pointing to currentHour (0 = 12 o'clock)
+        const deg = currentHour * 30;
+        svg += `
+          <g transform="rotate(${deg} 100 100)">
+            <line x1="100" y1="100" x2="100" y2="43" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+            <polygon points="100,36 95,46 105,46" fill="#ffffff"/>
+          </g>
+          <circle cx="100" cy="100" r="5" fill="#ffffff"/>
+        `;
+
+        clockOverlay.innerHTML = svg;
+      }
+
+      /* =====================================================================
+         5. GAME STATE & PROMPT GENERATOR
+      ===================================================================== */
+      const mainButton = document.getElementById('mainButton');
+      const promptContent = document.getElementById('promptContent');
+      const pressRipple = document.getElementById('pressRipple');
+      const holdBadge = document.getElementById('holdBadge');
+      const stageWrapper = document.getElementById('stageWrapper');
+      const bottomHint = document.getElementById('bottomHint');
+      const hudRound = document.getElementById('hudRound');
+      const hudBest = document.getElementById('hudBest');
+      const gameoverOverlay = document.getElementById('gameoverOverlay');
+      const goReason = document.getElementById('goReason');
+      const goScore = document.getElementById('goScore');
+      const goBest = document.getElementById('goBest');
+      const spookFlash = document.getElementById('spookFlash');
+
+      let bestScore = 0;
+      try {
+        bestScore = parseInt(localStorage.getItem('dont_press_best') || '0', 10) || 0;
+      } catch (e) {
+        bestScore = 0;
+      }
+
+      const game = {
+        phase: 'start', // 'start' | 'playing' | 'intermission' | 'gameover'
+        round: 0,
+        pressCount: 0,
+        isHolding: false,
+        releasedEarly: false,
+        currentPrompt: null,
+        roundStartTime: 0,
+        roundDuration: 4000,
+        lastLitSegments: SEG_COUNT,
+        rafId: null,
+        intermissionTimer: null,
+
+        // Persistent memory & rules for the current run
+        lastActionCount: null, // 0 or 1 or 2 from a simple round
+        lastRoundSimple: false,
+        rememberedNumber: null,
+        numberTested: false,
+        ratRule: false,
+        catRule: false,
+        spiderRule: false,
+        lastCatCount: null,
+        catCountTested: false,
+        jumpscareAsked: false,
+        wantsJumpscare: false,
+        clockSmileyHour: 0,
+        clockCurrentHour: 0,
+        recentTypes: []
+      };
+
+      function updateHud() {
+        hudRound.textContent = String(game.round).padStart(2, '0');
+        hudBest.textContent = String(bestScore).padStart(2, '0');
+      }
+
+      function saveBest(score) {
+        if (score > bestScore) {
+          bestScore = score;
+          try {
+            localStorage.setItem('dont_press_best', String(bestScore));
+          } catch (e) {}
+        }
+        updateHud();
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      /* Build a well-paced, authentic prompt for the current round */
+      function generatePrompt(roundNum) {
+        // Speed scales gently as rounds progress
+        const speedFactor = Math.max(0.68, 1 - (roundNum - 1) * 0.015);
+        const ms = (base) => Math.round(base * speedFactor);
+
+        // Scripted onboarding & rule-introduction cadence (mirrors the two videos closely!)
+        if (roundNum === 1) {
+          return Math.random() < 0.5 ? makeBasicPress(ms(3600)) : makeDoNotPress(ms(3200));
+        }
+        if (roundNum === 2) {
+          return game.lastActionCount === 1 ? makeDoNotPress(ms(3200)) : makeBasicPress(ms(3600));
+        }
+        if (roundNum === 3) {
+          return makeSameAsLast(ms(3600));
+        }
+        if (roundNum === 4) {
+          return makeRememberNumber(ms(3600));
+        }
+        if (roundNum === 5) {
+          return pick([makeQuicklyDontPress(ms(3300)), makePressTwice(ms(3600))]);
+        }
+        if (roundNum === 6) {
+          return makeRatRuleIntro(ms(3800));
+        }
+        if (roundNum === 7) {
+          return makeShapeCorners(ms(4300), pick(['triangle', 'square']));
+        }
+        if (roundNum === 8) {
+          return makeRatTrap(ms(4000));
+        }
+        if (roundNum === 9) {
+          return makeLessThanTwo(ms(3600));
+        }
+        if (roundNum === 10) {
+          return makeCatRuleIntro(ms(3800));
+        }
+        if (roundNum === 11) {
+          return pick([makeMathPrompt(ms(5000)), makePressAndHold(ms(3600))]);
+        }
+        if (roundNum === 12) {
+          return makeShapeCorners(ms(4000), 'circle');
+        }
+        if (roundNum === 13) {
+          return makeCatsPuzzle(ms(4200));
+        }
+        if (roundNum === 14) {
+          return makeMoreThanFive(ms(4200));
+        }
+        if (roundNum === 15) {
+          return makeSpiderRuleIntro(ms(3800));
+        }
+        if (roundNum === 16) {
+          return pick([makeHumanCheck(ms(3400)), makeRobotCheck(ms(3400))]);
+        }
+        if (roundNum === 17) {
+          return makeJumpscareAsk(ms(3800));
+        }
+        if (roundNum === 18) {
+          return makeClockPuzzle(ms(6800));
+        }
+        if (roundNum === 19) {
+          return makeCatsEarlierRecall(ms(4400));
+        }
+        if (roundNum === 20) {
+          return makeSpiderTrap(ms(3800));
+        }
+        if (roundNum === 21 && game.rememberedNumber !== null && !game.numberTested) {
+          return makeNumberRecall(ms(4400));
+        }
+
+        // Endless escalated mix after round 21 (all mechanics active!)
+        const pool = [
+          () => makeBasicPress(ms(3200)),
+          () => makeDoNotPress(ms(3000)),
+          () => makeQuicklyDontPress(ms(3100)),
+          () => makePressTwice(ms(3400)),
+          () => makePressAndHold(ms(3400)),
+          () => makeLessThanTwo(ms(3400)),
+          () => makeMoreThanFive(ms(4000)),
+          () => makeMathPrompt(ms(4800)),
+          () => makeShapeCorners(ms(4000), pick(['triangle', 'square', 'pentagon', 'circle'])),
+          () => makeRatTrap(ms(3700)),
+          () => makeSpiderTrap(ms(3700)),
+          () => makeCatsPuzzle(ms(4000)),
+          () => makeClockPuzzle(ms(6400)),
+          () => makeHumanCheck(ms(3200)),
+          () => makeRobotCheck(ms(3200))
+        ];
+
+        if (game.lastRoundSimple) {
+          pool.push(() => makeSameAsLast(ms(3400)));
+        }
+        if (game.lastCatCount !== null) {
+          pool.push(() => makeCatsEarlierRecall(ms(4200)));
+        }
+        if (game.rememberedNumber !== null) {
+          pool.push(() => makeNumberRecall(ms(4200)));
+        }
+
+        // Avoid immediate repetition of the exact same prompt type
+        let chosen;
+        for (let tries = 0; tries < 8; tries++) {
+          chosen = pick(pool)();
+          if (!game.recentTypes.includes(chosen.type)) break;
+        }
+        return chosen;
+      }
+
+      /* --- Individual Prompt Factories --- */
+      function makeBasicPress(duration) {
+        return {
+          type: 'press',
+          duration,
+          simpleCount: 1,
+          instantWinAt: 1,
+          html: `<div class="prompt-text">PRESS</div>`,
+          validate: (c) => c === 1 ? null : 'You had to press the button once.'
+        };
+      }
+
+      function makeDoNotPress(duration) {
+        return {
+          type: 'dont_press',
+          duration,
+          simpleCount: 0,
+          failOnAnyPress: true,
+          html: `<div class="prompt-text">DO NOT PRESS</div>`,
+          validate: (c) => c === 0 ? null : 'It clearly said DO NOT PRESS!'
+        };
+      }
+
+      function makeQuicklyDontPress(duration) {
+        return {
+          type: 'quickly_dont',
+          duration,
+          simpleCount: 0,
+          failOnAnyPress: true,
+          html: `<div class="prompt-text">QUICKLY DON'T PRESS!!!</div>`,
+          validate: (c) => c === 0 ? null : `Panic trap! It said "QUICKLY DON'T PRESS!!!"`
+        };
+      }
+
+      function makePressTwice(duration) {
+        const label = Math.random() < 0.5 ? 'PRESS TWICE' : 'DOUBLE PRESS';
+        return {
+          type: 'twice',
+          duration,
+          simpleCount: 2,
+          instantWinAt: 2,
+          html: `<div class="prompt-text">${label}</div>`,
+          validate: (c) => c === 2 ? null : `You pressed ${c} time${c === 1 ? '' : 's'} — needed 2.`
+        };
+      }
+
+      function makeSameAsLast(duration) {
+        const target = game.lastActionCount ?? 1;
+        return {
+          type: 'same_as_last',
+          duration,
+          simpleCount: target,
+          failOnAnyPress: target === 0,
+          instantWinAt: target > 0 ? target : null,
+          html: `<div class="prompt-text">SAME AS LAST</div>`,
+          validate: (c) => {
+            if (c === target) return null;
+            return target === 0
+              ? 'Last round was DO NOT PRESS — you should not have pressed!'
+              : `Last round required ${target} press${target === 1 ? '' : 'es'}, but you pressed ${c}.`;
+          }
+        };
+      }
+
+      function makeRememberNumber(duration) {
+        const num = randInt(12, 89);
+        return {
+          type: 'remember_number',
+          duration,
+          failOnAnyPress: true,
+          onStart: () => {
+            game.rememberedNumber = num;
+            game.numberTested = false;
+          },
+          html: `<div class="prompt-text compact">REMEMBER THIS NUMBER</div><div class="prompt-number">${num}</div>`,
+          validate: (c) => c === 0 ? null : 'Just memorize the number — do not press on a memory card!'
+        };
+      }
+
+      function makeNumberRecall(duration) {
+        const num = game.rememberedNumber;
+        const isEven = num % 2 === 0;
+        const askEven = Math.random() < 0.5;
+        const shouldPress = askEven ? isEven : (num > 50);
+        const text = askEven ? 'PRESS IF YOUR NUMBER WAS EVEN' : 'PRESS IF YOUR NUMBER WAS OVER 50';
+        return {
+          type: 'number_recall',
+          duration,
+          failOnAnyPress: !shouldPress,
+          instantWinAt: shouldPress ? 1 : null,
+          onStart: () => { game.numberTested = true; },
+          html: `<div class="prompt-text compact">${text}</div>`,
+          validate: (c) => {
+            if (shouldPress && c === 1) return null;
+            if (!shouldPress && c === 0) return null;
+            return `Your number was ${num} (${askEven ? (isEven ? 'even' : 'odd') : (num > 50 ? 'over 50' : 'not over 50')}).`;
+          }
+        };
+      }
+
+      function makeRatRuleIntro(duration) {
+        return {
+          type: 'rule_rat',
+          duration,
+          failOnAnyPress: true,
+          onStart: () => { game.ratRule = true; },
+          html: `<div class="prompt-text compact">ALWAYS PRESS WHEN YOU SEE A RAT</div>`,
+          validate: (c) => c === 0 ? null : 'There was no rat yet — that card only introduced the rule!'
+        };
+      }
+
+      function makeRatTrap(duration) {
+        return {
+          type: 'rat_trap',
+          duration,
+          instantWinAt: 1,
+          html: `<div class="prompt-text compact">DO NOT PRESS</div><div class="prompt-graphic">${ICONS.rat}</div>`,
+          validate: (c) => c >= 1 ? null : 'There was a RAT! Rule override: ALWAYS PRESS WHEN YOU SEE A RAT.'
+        };
+      }
+
+      function makeCatRuleIntro(duration) {
+        return {
+          type: 'rule_cat',
+          duration,
+          failOnAnyPress: true,
+          onStart: () => { game.catRule = true; },
+          html: `<div class="prompt-text compact">PRESS WHEN CATS ARE EVEN</div>`,
+          validate: (c) => c === 0 ? null : 'No cats on screen yet — do not press on a rule card!'
+        };
+      }
+
+      function makeCatsPuzzle(duration) {
+        const count = randInt(2, 6);
+        const isEven = count % 2 === 0;
+        return {
+          type: 'cats_puzzle',
+          duration,
+          failOnAnyPress: !isEven,
+          instantWinAt: isEven ? 1 : null,
+          onStart: () => {
+            game.lastCatCount = count;
+            game.catCountTested = false;
+          },
+          html: `<div class="prompt-graphic">${renderCatsHtml(count)}</div>`,
+          validate: (c) => {
+            if (isEven && c === 1) return null;
+            if (!isEven && c === 0) return null;
+            return `There were ${count} cats (${isEven ? 'EVEN — you had to press!' : 'ODD — do not press!'}).`;
+          }
+        };
+      }
+
+      function makeCatsEarlierRecall(duration) {
+        const count = game.lastCatCount || 3;
+        return {
+          type: 'cats_recall',
+          duration,
+          onStart: () => { game.catCountTested = true; },
+          html: `<div class="prompt-text compact">PRESS ONCE PER CAT EARLIER</div>`,
+          validate: (c) => c === count ? null : `There were ${count} cats earlier, but you pressed ${c} time${c === 1 ? '' : 's'}.`
+        };
+      }
+
+      function makeSpiderRuleIntro(duration) {
+        return {
+          type: 'rule_spider',
+          duration,
+          failOnAnyPress: true,
+          onStart: () => { game.spiderRule = true; },
+          html: `<div class="prompt-text compact">NEVER PRESS WHEN YOU SEE A SPIDER</div>`,
+          validate: (c) => c === 0 ? null : 'No spider yet — do not press on a rule card!'
+        };
+      }
+
+      function makeSpiderTrap(duration) {
+        const bait = pick(['PRESS', 'PRESS TWICE', 'PRESS NOW!']);
+        return {
+          type: 'spider_trap',
+          duration,
+          failOnAnyPress: true,
+          html: `<div class="prompt-text compact">${bait}</div><div class="prompt-graphic">${ICONS.spider}</div>`,
+          validate: (c) => c === 0 ? null : 'There was a SPIDER! Rule override: NEVER PRESS WHEN YOU SEE A SPIDER.'
+        };
+      }
+
+      function makeShapeCorners(duration, shape) {
+        const cornerMap = { triangle: 3, square: 4, pentagon: 5, circle: 0 };
+        const needed = cornerMap[shape];
+        return {
+          type: 'shape_' + shape,
+          duration,
+          failOnAnyPress: needed === 0,
+          html: `<div class="prompt-text compact">PRESS ONCE PER CORNER</div><div class="prompt-graphic">${ICONS[shape]}</div>`,
+          validate: (c) => {
+            if (c === needed) return null;
+            if (shape === 'circle') return 'A circle has 0 corners — you should not have pressed!';
+            return `A ${shape} has ${needed} corners, but you pressed ${c} time${c === 1 ? '' : 's'}.`;
+          }
+        };
+      }
+
+      function makeLessThanTwo(duration) {
+        return {
+          type: 'less_than_2',
+          duration,
+          html: `<div class="prompt-text compact">PRESS LESS THAN 2 TIMES</div>`,
+          validate: (c) => c < 2 ? null : `You pressed ${c} times — needed fewer than 2 (0 or 1).`
+        };
+      }
+
+      function makeMoreThanFive(duration) {
+        return {
+          type: 'more_than_5',
+          duration,
+          html: `<div class="prompt-text compact">PRESS MORE THAN 5 TIMES</div>`,
+          validate: (c) => c > 5 ? null : `You only pressed ${c} time${c === 1 ? '' : 's'} — needed at least 6!`
+        };
+      }
+
+      function makeMathPrompt(duration) {
+        const puzzles = [
+          { expr: '1+2+3-2', ans: 4 },
+          { expr: '2+3-1', ans: 4 },
+          { expr: '4+2-3', ans: 3 },
+          { expr: '1+1+2+1', ans: 5 },
+          { expr: '5-2+1-2', ans: 2 },
+          { expr: '3+3-3', ans: 3 }
+        ];
+        const p = pick(puzzles);
+        return {
+          type: 'math',
+          duration,
+          html: `<div class="prompt-text compact">PRESS ${p.expr} TIMES</div>`,
+          validate: (c) => c === p.ans ? null : `${p.expr} = ${p.ans}, but you pressed ${c} time${c === 1 ? '' : 's'}.`
+        };
+      }
+
+      function makePressAndHold(duration) {
+        return {
+          type: 'hold',
+          duration,
+          isHoldRound: true,
+          html: `<div class="prompt-text">PRESS AND HOLD</div>`,
+          validate: () => {
+            if (game.isHolding && !game.releasedEarly && game.pressCount >= 1) return null;
+            if (game.releasedEarly) return 'You let go too early! Hold until the ring finishes.';
+            return 'You had to press and hold the button until the timer ended.';
+          }
+        };
+      }
+
+      function makeHumanCheck(duration) {
+        return {
+          type: 'human',
+          duration,
+          instantWinAt: 1,
+          html: `<div class="prompt-text compact">PRESS IF YOU'RE A HUMAN</div>`,
+          validate: (c) => c >= 1 ? null : 'Wait... are you not a human? You had to press!'
+        };
+      }
+
+      function makeRobotCheck(duration) {
+        return {
+          type: 'robot',
+          duration,
+          failOnAnyPress: true,
+          html: `<div class="prompt-text compact">PRESS IF YOU'RE A ROBOT</div>`,
+          validate: (c) => c === 0 ? null : 'Nice try, robot! Humans do not press this one.'
+        };
+      }
+
+      function makeJumpscareAsk(duration) {
+        return {
+          type: 'jumpscare_ask',
+          duration,
+          instantWinAt: 1,
+          onStart: () => { game.jumpscareAsked = true; },
+          onPress: () => { game.wantsJumpscare = true; },
+          html: `<div class="prompt-text compact">PRESS IF YOU LIKE JUMPSCARES</div>`,
+          validate: () => null // Both pressing and not pressing are valid!
+        };
+      }
+
+      function makeClockPuzzle(duration) {
+        const smileyHour = randInt(2, 10); // Avoid 12 so player must press
+        return {
+          type: 'clock',
+          duration,
+          isClockRound: true,
+          onStart: () => {
+            game.clockSmileyHour = smileyHour;
+            game.clockCurrentHour = 0; // Starts at 12 o'clock
+            renderClockFace(smileyHour, 0);
+          },
+          html: '',
+          validate: () => {
+            if (game.clockCurrentHour === game.clockSmileyHour) return null;
+            return 'The clock hand stopped on a skull! Tap to point it at the smiley face.';
+          }
+        };
+      }
+
+      /* =====================================================================
+         6. GAME LOOP & ROUND LIFECYCLE
+      ===================================================================== */
+      function clearTimers() {
+        if (game.rafId) {
+          cancelAnimationFrame(game.rafId);
+          game.rafId = null;
+        }
+        if (game.intermissionTimer) {
+          clearTimeout(game.intermissionTimer);
+          game.intermissionTimer = null;
+        }
+      }
+
+      function startNewGame() {
+        AudioEngine.init();
+        clearTimers();
+
+        document.body.classList.remove('state-fail');
+        stageWrapper.classList.remove('shake', 'trapdoor-drop');
+        gameoverOverlay.classList.remove('visible');
+        mainButton.classList.remove('idle-dark', 'pressed');
+        clockOverlay.style.display = 'none';
+        holdBadge.classList.remove('visible');
+
+        game.phase = 'intermission';
+        game.round = 0;
+        game.pressCount = 0;
+        game.isHolding = false;
+        game.releasedEarly = false;
+        game.currentPrompt = null;
+        game.lastActionCount = null;
+        game.lastRoundSimple = false;
+        game.rememberedNumber = null;
+        game.numberTested = false;
+        game.ratRule = false;
+        game.catRule = false;
+        game.spiderRule = false;
+        game.lastCatCount = null;
+        game.catCountTested = false;
+        game.jumpscareAsked = false;
+        game.wantsJumpscare = false;
+        game.recentTypes = [];
+
+        bottomHint.style.opacity = '0.65';
+        bottomHint.textContent = 'Tap, click, or press SPACE';
+        updateHud();
+
+        // Darken briefly then launch Round 1
+        enterIntermission(480);
+      }
+
+      function enterIntermission(delayMs) {
+        clearTimers();
+        game.phase = 'intermission';
+        game.isHolding = false;
+        holdBadge.classList.remove('visible');
+        mainButton.classList.add('idle-dark');
+        promptContent.innerHTML = '';
+        clockOverlay.style.display = 'none';
+        updateRingSegments(0, 'none');
+
+        // Optional suspenseful spook if player pressed "PRESS IF YOU LIKE JUMPSCARES"
+        if (game.wantsJumpscare) {
+          game.wantsJumpscare = false;
+          game.intermissionTimer = setTimeout(() => {
+            if (game.phase !== 'intermission') return;
+            spookFlash.classList.add('active');
+            AudioEngine.playSpook();
+            setTimeout(() => {
+              spookFlash.classList.remove('active');
+              game.intermissionTimer = setTimeout(startNextRound, 450);
+            }, 220);
+          }, 1500);
+          return;
+        }
+
+        game.intermissionTimer = setTimeout(startNextRound, delayMs);
+      }
+
+      function startNextRound() {
+        if (game.phase === 'gameover') return;
+        game.round += 1;
+        updateHud();
+
+        const prompt = generatePrompt(game.round);
+        game.currentPrompt = prompt;
+        game.pressCount = 0;
+        game.isHolding = false;
+        game.releasedEarly = false;
+        game.roundDuration = prompt.duration;
+        game.roundStartTime = performance.now();
+        game.lastLitSegments = SEG_COUNT;
+        game.phase = 'playing';
+
+        // Track recent prompt types (last 3)
+        game.recentTypes.push(prompt.type);
+        if (game.recentTypes.length > 3) game.recentTypes.shift();
+
+        mainButton.classList.remove('idle-dark');
+        if (prompt.isClockRound) {
+          promptContent.innerHTML = '';
+          clockOverlay.style.display = 'block';
+        } else {
+          clockOverlay.style.display = 'none';
+          promptContent.innerHTML = prompt.html;
+        }
+
+        if (prompt.onStart) prompt.onStart();
+        updateRingSegments(1, 'countdown');
+        AudioEngine.playChime();
+
+        game.rafId = requestAnimationFrame(tickRound);
+      }
+
+      function tickRound(now) {
+        if (game.phase !== 'playing') return;
+
+        const elapsed = now - game.roundStartTime;
+        const remaining = Math.max(0, 1 - elapsed / game.roundDuration);
+        updateRingSegments(remaining, 'countdown');
+
+        const currentLit = Math.ceil(remaining * SEG_COUNT);
+        if (currentLit < game.lastLitSegments) {
+          game.lastLitSegments = currentLit;
+          if (currentLit > 0 && currentLit <= 6) {
+            AudioEngine.playTick(currentLit <= 3);
+          }
+        }
+
+        if (elapsed >= game.roundDuration) {
+          evaluateRoundEnd();
+          return;
+        }
+
+        game.rafId = requestAnimationFrame(tickRound);
+      }
+
+      function completeRoundSuccess() {
+        const prompt = game.currentPrompt;
+        if (prompt && typeof prompt.simpleCount === 'number') {
+          game.lastActionCount = prompt.simpleCount;
+          game.lastRoundSimple = true;
+        } else {
+          game.lastRoundSimple = false;
+        }
+
+        saveBest(game.round);
+        AudioEngine.playRelayOff();
+        enterIntermission(780);
+      }
+
+      function evaluateRoundEnd() {
+        const prompt = game.currentPrompt;
+        if (!prompt) return;
+
+        const failReason = prompt.validate(game.pressCount);
+        if (failReason) {
+          triggerGraveGoof(failReason);
+        } else {
+          completeRoundSuccess();
+        }
+      }
+
+      function triggerGraveGoof(reason) {
+        clearTimers();
+        game.phase = 'gameover';
+        game.isHolding = false;
+        holdBadge.classList.remove('visible');
+
+        const cleared = Math.max(0, game.round - 1);
+        saveBest(cleared);
+
+        document.body.classList.add('state-fail');
+        mainButton.classList.remove('idle-dark', 'pressed');
+        clockOverlay.style.display = 'none';
+        promptContent.innerHTML = `<div class="prompt-text">GRAVE GOOF</div><div class="prompt-graphic">${ICONS.skull}</div>`;
+        updateRingSegments(1, 'fail');
+
+        AudioEngine.playGraveGoof();
+
+        // Screen shake then trapdoor drop animation
+        stageWrapper.classList.remove('shake', 'trapdoor-drop');
+        void stageWrapper.offsetWidth;
+        stageWrapper.classList.add('shake');
+
+        setTimeout(() => {
+          if (game.phase !== 'gameover') return;
+          stageWrapper.classList.add('trapdoor-drop');
+        }, 420);
+
+        setTimeout(() => {
+          if (game.phase !== 'gameover') return;
+          goReason.textContent = reason;
+          goScore.textContent = String(cleared);
+          goBest.textContent = String(bestScore);
+          gameoverOverlay.classList.add('visible');
+        }, 1050);
+      }
+
+      /* =====================================================================
+         7. INPUT HANDLING (Touch + Mouse + Keyboard Space/Enter)
+      ===================================================================== */
+      function triggerRipple() {
+        pressRipple.classList.remove('pop');
+        void pressRipple.offsetWidth;
+        pressRipple.classList.add('pop');
+      }
+
+      function handlePressDown() {
+        if (helpModal.classList.contains('visible')) return;
+
+        AudioEngine.init();
+        mainButton.classList.add('pressed');
+        AudioEngine.playClickDown();
+        triggerRipple();
+
+        if (game.phase === 'start') {
+          startNewGame();
+          return;
+        }
+
+        if (game.phase !== 'playing') return;
+
+        const prompt = game.currentPrompt;
+        if (!prompt) return;
+
+        game.pressCount += 1;
+        game.isHolding = true;
+
+        if (prompt.onPress) prompt.onPress();
+
+        if (prompt.isHoldRound) {
+          holdBadge.classList.add('visible');
+        }
+
+        if (prompt.isClockRound) {
+          game.clockCurrentHour = (game.clockCurrentHour + 1) % 12;
+          renderClockFace(game.clockSmileyHour, game.clockCurrentHour);
+          return;
+        }
+
+        if (prompt.failOnAnyPress) {
+          const reason = prompt.validate(game.pressCount) || 'You should not have pressed!';
+          triggerGraveGoof(reason);
+          return;
+        }
+
+        if (prompt.instantWinAt && game.pressCount >= prompt.instantWinAt) {
+          completeRoundSuccess();
+        }
+      }
+
+      function handlePressUp() {
+        if (!mainButton.classList.contains('pressed')) return;
+        mainButton.classList.remove('pressed');
+        AudioEngine.playClickUp();
+
+        if (game.phase === 'playing' && game.isHolding) {
+          game.isHolding = false;
+          holdBadge.classList.remove('visible');
+          if (game.currentPrompt && game.currentPrompt.isHoldRound) {
+            game.releasedEarly = true;
+            triggerGraveGoof('You let go too early! Hold until the ring finishes.');
+          }
+        }
+      }
+
+      // Pointer events unify mouse & mobile touch cleanly without 300ms delay or double-firing
+      let activePointerId = null;
+
+      mainButton.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        if (mainButton.setPointerCapture) {
+          try { mainButton.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        handlePressDown();
+      });
+
+      mainButton.addEventListener('pointerup', (e) => {
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        activePointerId = null;
+        handlePressUp();
+      });
+
+      mainButton.addEventListener('pointercancel', () => {
+        activePointerId = null;
+        handlePressUp();
+      });
+
+      // Desktop Keyboard support (Space / Enter)
+      let keyHeld = false;
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (helpModal.classList.contains('visible')) {
+            e.preventDefault();
+            closeHelp();
+            return;
+          }
+          if (gameoverOverlay.classList.contains('visible')) {
+            e.preventDefault();
+            startNewGame();
+            return;
+          }
+          if (e.repeat || keyHeld) return;
+          e.preventDefault();
+          keyHeld = true;
+          handlePressDown();
+        } else if (e.code === 'Escape' && helpModal.classList.contains('visible')) {
+          closeHelp();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (!keyHeld) return;
+          keyHeld = false;
+          handlePressUp();
+        }
+      });
+
+      /* =====================================================================
+         8. HUD CONTROLS (Sound Toggle, Help Modal, Retry)
+      ===================================================================== */
+      const btnSound = document.getElementById('btnSound');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const btnHelp = document.getElementById('btnHelp');
+      const helpModal = document.getElementById('helpModal');
+      const btnHelpClose = document.getElementById('btnHelpClose');
+      const btnRetry = document.getElementById('btnRetry');
+
+      btnSound.addEventListener('click', () => {
+        AudioEngine.init();
+        const nextMuted = !AudioEngine.muted;
+        AudioEngine.setMuted(nextMuted);
+        iconSoundOn.style.display = nextMuted ? 'none' : 'block';
+        iconSoundOff.style.display = nextMuted ? 'block' : 'none';
+      });
+
+      function closeHelp() {
+        helpModal.classList.remove('visible');
+      }
+
+      btnHelp.addEventListener('click', () => {
+        helpModal.classList.add('visible');
+      });
+
+      btnHelpClose.addEventListener('click', closeHelp);
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) closeHelp();
+      });
+
+      btnRetry.addEventListener('click', () => {
+        startNewGame();
+      });
+
+      /* =====================================================================
+         9. INITIALIZE ON LOAD
+      ===================================================================== */
+      window.addEventListener('load', () => {
+        buildRingSvg();
+        updateRingSegments(1, 'all');
+        updateHud();
+      });
+    })();
+  </script>
+</body>
+</html>
