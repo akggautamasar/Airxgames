@@ -1,6 +1,6 @@
 # AirGames — Play. Think. Master.
 
-AirGames is the main gaming portal with 106 catalogue entries: 100 AirBrain cognitive games and six standalone titles across AirPuzzle, AirStrategy and AirArcade. Bloxorz Astral Ascent replaces the earlier edition.
+AirGames is the main gaming portal with 112 catalogue entries: 100 AirBrain cognitive games and twelve standalone titles across AirPuzzle, AirStrategy and AirArcade. Bloxorz Astral Ascent replaces the earlier edition.
 
 - Main portal: `index.html`
 - Cognitive arena: `cognitive.html` (supports `?category=working_memory` and `?game=13` links)
@@ -49,3 +49,12 @@ npx cap add android
 npx cap copy android
 npx cap open android
 ```
+
+## New AirGames originals
+- [Marble Vault](play/marble-vault.html) — Tilt the tray with drag or arrow keys. Seat every marble in a socket.
+- [Orbit Spike](play/orbit-spike.html) — Drag to rotate the ring. Keep the bouncing ball away from red spikes.
+- [Pillar Flight](play/pillar-flight.html) — Hold to charge a jump. Release to land on the next pillar.
+- [Glass Rush](play/glass-rush.html) — Tap approaching glass to shatter it before impact. Hit crystals for ammunition.
+- [Chromatic Flow](play/chromatic-flow.html) — Tap two movable tiles to swap. Restore the smooth colour gradient.
+- [Blockade Arena](play/blockade-arena.html) — Move your blue pawn toward the crown or place a wall. Beat three computer opponents.
+These are independent browser adaptations of reference gameplay mechanics, with no external dependencies.
