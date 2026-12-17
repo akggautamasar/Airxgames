@@ -1,10 +1,17 @@
 {
-  "name": "AirBrain — Brain Training & Memory Mastery",
-  "short_name": "AirBrain",
-  "description": "Train Your Brain. Master Your Memory. 100 scientifically informed cognitive games, Memory Palace builder, and FSRS learning tools.",
+  "name": "AirGames — Play. Think. Master.",
+  "short_name": "AirGames",
+  "description": "Cognitive games, memory training and challenging puzzles.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
-  "theme_color": "#4f46e5",
-  "icons": []
+  "theme_color": "#191b32",
+  "icons": [
+    {
+      "src": "./assets/airgames.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

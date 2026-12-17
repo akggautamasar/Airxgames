@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirBrain | AirGames — Cognitive Arena</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { transition: none !important; animation: none !important; }
+    body.high-contrast { filter: contrast(1.18); }
+  </style>
+</head>
+<body>
+  <div id="airbrain-app"></div>
+  <script src="./src/core/audio.js"></script>
+  <script src="./src/core/adaptive.js"></script>
+  <script src="./src/core/fsrs.js"></script>
+  <script src="./src/core/storage.js"></script>
+  <script src="./src/data/researchData.js"></script>
+  <script src="./src/data/academyData.js"></script>
+  <script src="./src/data/studyAndProgrammesData.js"></script>
+  <script src="./src/data/gamesCatalog.js"></script>
+  <script src="./src/engines/gameEnginesPart1.js"></script>
+  <script src="./src/engines/gameEnginesPart2.js"></script>
+  <script src="./src/ui/appViews.js"></script>
+  <script src="./src/ui/appMain.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});</script>
+</body>
+</html>

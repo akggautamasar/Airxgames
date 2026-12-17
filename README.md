@@ -1,4 +1,13 @@
-# AirBrain — Complete Brain Training Platform
+# AirGames — Play. Think. Master.
+
+AirGames is the main gaming portal. **AirBrain** is its cognitive arena (100 existing catalogue games), and **AirPuzzle** is its puzzle universe, featuring the supplied Bloxorz 33-stage + endless edition. AirStrategy and AirArcade are planned divisions, not playable releases.
+
+- Main portal: `index.html`
+- Cognitive arena: `cognitive.html` (supports `?category=working_memory` and `?game=13` links)
+- Bloxorz: `play/bloxorz.html` (original standalone source in `play/bloxorz-game.html`)
+- Existing browser storage identifiers and Android app ID are retained to preserve compatibility.
+
+## AirBrain — Complete Brain Training Platform
 
 **Tagline:** Train Your Brain. Master Your Memory.  
 **Branding:** Made with ❤️ by Air.
@@ -14,7 +23,7 @@ AirBrain is an offline-first, scientifically informed cognitive training and rea
 - **10 Personalised Training Programmes**, **8-Domain Cognitive Baseline Assessment** (alternating Form A / Form B every 30 days, clearly marked non-clinical), **13 Real-World Brain Exercises**, **Chart.js Analytics Dashboard**, **Local-First IndexedDB Persistence**, and **Admin Console**.
 
 ## Quick Start
-1. Open `index.html` via any local static server (or open the standalone bundled `airbrain.html` directly in any modern browser):
+1. Open `index.html` via any local static server (or open the legacy standalone bundled `dist/airbrain-standalone.html` directly in any modern browser):
    ```bash
    npx serve .
    ```

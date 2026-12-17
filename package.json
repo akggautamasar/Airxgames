@@ -1,11 +1,18 @@
 {
-  "name": "airbrain-platform",
+  "name": "airgames",
   "version": "1.0.0",
-  "description": "AirBrain — Train Your Brain. Master Your Memory. Made with love by Air.",
+  "description": "AirGames — Play. Think. Master. Includes AirBrain cognitive training and AirPuzzle.",
   "scripts": {
     "test": "node --test tests/airbrain.test.mjs",
     "serve": "npx serve ."
   },
-  "keywords": ["brain-training", "memory-palace", "fsrs", "spaced-repetition", "pwa", "cognitive-science"],
+  "keywords": [
+    "brain-training",
+    "memory-palace",
+    "fsrs",
+    "spaced-repetition",
+    "pwa",
+    "cognitive-science"
+  ],
   "license": "MIT"
 }

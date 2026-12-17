@@ -142,6 +142,7 @@
                 ${NAV_ITEMS.map((it) => `<button data-nav="${it.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${state.ui.tab === it.id ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">${it.icon} ${it.label}</button>`).join('')}
               </nav>
               <div class="flex items-center gap-2">
+                <a href="./index.html" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 shrink-0">← AirGames</a>
                 <button id="hdr-theme" title="Toggle Dark Mode" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm">${state.profile.theme === 'dark' ? '☀️' : '🌙'}</button>
                 <button id="hdr-sound" title="Toggle Sound" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm">${state.profile.accessibility.sound ? '🔊' : '🔇'}</button>
                 <button id="hdr-menu" class="lg:hidden px-3 h-9 rounded-xl bg-indigo-600 text-white text-xs font-bold">Menu</button>
@@ -627,7 +628,16 @@
         if (saved.papers) state.papers = saved.papers;
         if (saved.adaptiveStates) AB.adaptiveEngine.loadStates(saved.adaptiveStates);
       }
+      const params = new URLSearchParams(window.location.search);
+      const category = params.get('category');
+      const gameParam = params.get('game');
+      if (category && AB.GAME_CATEGORIES.some((item) => item.id === category)) {
+        state.ui.tab = 'play'; state.ui.playFilter.cat = category;
+      }
+      const requestedGame = gameParam ? AB.GAMES_CATALOG.find((item) => item.id === Number(gameParam)) : null;
+      if (requestedGame) { state.ui.tab = 'play'; state.ui.playFilter.cat = requestedGame.category; }
       render();
+      if (requestedGame) launchGame(requestedGame.id);
     });
   }
 
