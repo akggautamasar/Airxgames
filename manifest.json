@@ -4,8 +4,8 @@
   "description": "Cognitive games, memory training and challenging puzzles.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#191b32",
+  "background_color": "#0b0e14",
+  "theme_color": "#10131b",
   "icons": [
     {
       "src": "./assets/airgames.svg",

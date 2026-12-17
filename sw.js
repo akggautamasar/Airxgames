@@ -1,9 +1,18 @@
-const CACHE_NAME = 'airgames-pwa-v3';
+const CACHE_NAME = 'airgames-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/airgames.svg',
+  './assets/portal.css',
+  './assets/player.css',
+  './assets/portal.js',
+  './assets/art/bloxorz.svg',
+  './assets/art/screw-master-3d.svg',
+  './assets/art/grandmaster-chess.svg',
+  './assets/art/barricade-race.svg',
+  './assets/art/dont-press.svg',
+  './assets/art/royal-carrom.svg',
   './cognitive.html',
   './play/bloxorz.html',
   './play/bloxorz-game.html',
@@ -34,7 +43,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => /^(airgames|airbrain)-pwa-/.test(k) && k !== CACHE_NAME).map((k) => caches.delete(k)))));
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
